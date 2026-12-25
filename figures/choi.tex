@@ -1,0 +1,20 @@
+% Notebook 2: magnitude of the elements of the Choi operator J for two Bell pairs
+% The row and the column contain R_1, R_2 (four blocks of nine) and A'_1, A'_2 with the levels 0, 1 and e.
+\documentclass[10pt,tikz,border=0pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=16mm},width=50mm,height=50mm,grid=none,axis on top,y dir=reverse,
+  xmin=-.5,xmax=35.5,ymin=-.5,ymax=35.5,xtick={4,13,22,31},ytick={4,13,22,31},
+  xticklabels={00,01,10,11},yticklabels={00,01,10,11},major tick length=0pt,
+  extra x ticks={8.5,17.5,26.5},extra y ticks={8.5,17.5,26.5},extra x tick labels={},extra y tick labels={},
+  extra x tick style={grid=major,major grid style={black!30,thin}},extra y tick style={grid=major,major grid style={black!30,thin}},
+  xlabel={Reference qubits $R_1R_2$},ylabel={Reference qubits $R_1R_2$},ylabel style={yshift=-1ex},
+  colormap name=power,point meta min=0,point meta max=1,element/.style={matrix plot*,mesh/cols=36,point meta=explicit}]
+\nextgroupplot[title={\textbf{(a)} Fixed modes}]
+\addplot[element] table[x=column,y=row,meta=fixed]{choi.dat};
+\nextgroupplot[title={\textbf{(b)} Matched modes},colorbar,colorbar style={width=2.5mm,ytick={0,.2,...,1},y dir=normal,major tick length=2pt,ylabel={$|J_{ab}|$}}]
+\addplot[element] table[x=column,y=row,meta=matched]{choi.dat};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

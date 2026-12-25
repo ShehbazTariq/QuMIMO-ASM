@@ -1,0 +1,30 @@
+% Notebook 1: intensity of the four LG modes in Alice's telescope (tx) and after the link in Bob's telescope (rx)
+\documentclass[10pt,tikz,border=0pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[paper,group style={group size=4 by 2,horizontal sep=3mm,vertical sep=3mm,
+    x descriptions at=edge bottom,y descriptions at=edge left},
+  width=25mm,height=25mm,grid=none,axis on top,xmin=-46,xmax=46,ymin=-46,ymax=46,xtick={-30,0,30},ytick={-30,0,30},
+  xlabel={$x$ (mm)},colormap name=power,point meta min=0,point meta max=1,ylabel style={align=center},
+  intensity/.style={surf,shader=interp,mesh/cols=64,point meta=explicit}]
+\nextgroupplot[title={LG$_{0,0}$},ylabel={Alice\\$y$ (mm)}]
+\addplot[intensity] table[x=x,y=y,meta=tx0]{fields.dat};
+\nextgroupplot[title={LG$_{0,-1}$}]
+\addplot[intensity] table[x=x,y=y,meta=tx1]{fields.dat};
+\nextgroupplot[title={LG$_{0,+1}$}]
+\addplot[intensity] table[x=x,y=y,meta=tx2]{fields.dat};
+\nextgroupplot[title={LG$_{1,0}$}]
+\addplot[intensity] table[x=x,y=y,meta=tx3]{fields.dat};
+\nextgroupplot[ylabel={Bob\\$y$ (mm)}]
+\addplot[intensity] table[x=x,y=y,meta=rx0]{fields.dat};
+\nextgroupplot
+\addplot[intensity] table[x=x,y=y,meta=rx1]{fields.dat};
+\nextgroupplot
+\addplot[intensity] table[x=x,y=y,meta=rx2]{fields.dat};
+\nextgroupplot[colorbar,colorbar style={width=2.2mm,at={(1.07,0)},anchor=south west,height=53mm,
+  ytick={0,.2,...,1},major tick length=2pt,ylabel={Intensity (relative to the maximum)},ylabel style={yshift=1ex}}]
+\addplot[intensity] table[x=x,y=y,meta=rx3]{fields.dat};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

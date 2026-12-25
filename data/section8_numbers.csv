@@ -1,0 +1,31 @@
+section,quantity,rytov_variance,value,low,high,unit
+8.3,Tx precoding optimized for the rate: change of the rate,0,0.83816,0.50924,1.21168,%
+8.3,Tx precoding optimized for the rate: change of the rate,1.25,0.75795,0.4914,1.04156,%
+8.3,Tx precoding optimized for the rate: change of the rate,2.5,0.64108,0.37007,0.9274,%
+8.3,Rx combining optimized for the rate: change of the rate,0,-0.00543,-0.14933,0.13303,%
+8.3,Rx combining optimized for the rate: change of the rate,1.25,0.05889,-0.10632,0.22905,%
+8.3,Rx combining optimized for the rate: change of the rate,2.5,0.01426,-0.16646,0.20009,%
+8.3,ASM optimized for the rate: change of the rate,0,-0.11087,-0.23383,0.00854,%
+8.3,ASM optimized for the rate: change of the rate,1.25,-0.04093,-0.16919,0.08553,%
+8.3,ASM optimized for the rate: change of the rate,2.5,-0.09283,-0.24299,0.04956,%
+8.3,Tx precoding optimized for the fidelity: non-outage probability,0,0.91875,,,
+8.3,Tx precoding optimized for the fidelity: non-outage probability,1.25,0.78125,,,
+8.3,Tx precoding optimized for the fidelity: non-outage probability,2.5,0.57875,,,
+8.3,Rx combining optimized for the fidelity: non-outage probability,0,0.9175,,,
+8.3,Rx combining optimized for the fidelity: non-outage probability,1.25,0.80375,,,
+8.3,Rx combining optimized for the fidelity: non-outage probability,2.5,0.62875,,,
+8.3,ASM optimized for the fidelity: non-outage probability,0,0.93125,,,
+8.3,ASM optimized for the fidelity: non-outage probability,1.25,0.86375,,,
+8.3,ASM optimized for the fidelity: non-outage probability,2.5,0.7975,,,
+8.3,ASM with four photons: change of the rate for flags with more detail,0,0.00808,0.0071,0.00907,ebits per channel use
+8.3,ASM with four photons: change of the rate for flags with more detail,1.25,0.00205,0.00167,0.00243,ebits per channel use
+8.3,ASM with four photons: change of the rate for flags with more detail,2.5,0.00087,0.0007,0.00105,ebits per channel use
+8.3,Fixed modes with four photons: change of the rate for flags with more detail,0,0.01771,0.01495,0.02047,ebits per channel use
+8.3,Fixed modes with four photons: change of the rate for flags with more detail,1.25,0.0118,0.01003,0.01356,ebits per channel use
+8.3,Fixed modes with four photons: change of the rate for flags with more detail,2.5,0.00475,0.00375,0.00575,ebits per channel use
+8.3,Rx combining with four photons: change of the rate for flags with more detail,0,0.01053,0.00941,0.01164,ebits per channel use
+8.3,Rx combining with four photons: change of the rate for flags with more detail,1.25,0.00573,0.00506,0.00641,ebits per channel use
+8.3,Rx combining with four photons: change of the rate for flags with more detail,2.5,0.00342,0.00302,0.00381,ebits per channel use
+8.3,Tx precoding with four photons: change of the rate for flags with more detail,0,0.00558,0.00481,0.00635,ebits per channel use
+8.3,Tx precoding with four photons: change of the rate for flags with more detail,1.25,0.00469,0.0041,0.00528,ebits per channel use
+8.3,Tx precoding with four photons: change of the rate for flags with more detail,2.5,0.00354,0.00306,0.00401,ebits per channel use

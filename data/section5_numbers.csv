@@ -1,0 +1,172 @@
+section,quantity,rytov_variance,value,low,high,unit
+5.1,Fixed modes: photon in the correct mode,0,36.3129,33.8074,38.8184,%
+5.1,Fixed modes: photon in the correct mode,1.25,24.2416,22.5112,25.972,%
+5.1,Fixed modes: photon in the correct mode,2.5,16.1992,14.8808,17.5176,%
+5.1,Fixed modes: photon in a wrong mode (crosstalk),0,22.6043,21.66,23.5485,%
+5.1,Fixed modes: photon in a wrong mode (crosstalk),1.25,19.8663,19.1936,20.5391,%
+5.1,Fixed modes: photon in a wrong mode (crosstalk),2.5,17.3013,16.7136,17.8889,%
+5.1,Fixed modes: photon lost,0,41.0828,39.4607,42.705,%
+5.1,Fixed modes: photon lost,1.25,55.892,54.6105,57.1736,%
+5.1,Fixed modes: photon lost,2.5,66.4995,65.3698,67.6293,%
+5.1,ASM with four photons: photon in the correct mode,0,56.5321,54.9455,58.1187,%
+5.1,ASM with four photons: photon in the correct mode,1.25,42.2006,40.9391,43.4621,%
+5.1,ASM with four photons: photon in the correct mode,2.5,31.8974,30.7961,32.9988,%
+5.1,ASM with four photons: photon in a wrong mode (crosstalk),0,2.3851,2.28817,2.48202,%
+5.1,ASM with four photons: photon in a wrong mode (crosstalk),1.25,1.90735,1.83211,1.98259,%
+5.1,ASM with four photons: photon in a wrong mode (crosstalk),2.5,1.60304,1.53293,1.67316,%
+5.1,ASM with four photons: photon lost,0,41.0828,39.4607,42.705,%
+5.1,ASM with four photons: photon lost,1.25,55.892,54.6105,57.1736,%
+5.1,ASM with four photons: photon lost,2.5,66.4995,65.3698,67.6293,%
+5.1,Crosstalk that ASM removes,0,89.4485,88.6955,90.1372,%
+5.1,Crosstalk that ASM removes,1.25,90.3991,89.8916,90.8737,%
+5.1,Crosstalk that ASM removes,2.5,90.7345,90.2782,91.1741,%
+5.1,Mean transmissivity of the matched mode k = 1,0,0.97388,0.97031,0.97745,
+5.1,Mean transmissivity of the matched mode k = 1,1.25,0.80985,0.80271,0.81699,
+5.1,Mean transmissivity of the matched mode k = 1,2.5,0.67234,0.66188,0.6828,
+5.1,Mean transmissivity of the matched mode k = 2,0,0.67639,0.65453,0.69825,
+5.1,Mean transmissivity of the matched mode k = 2,1.25,0.5112,0.49256,0.52983,
+5.1,Mean transmissivity of the matched mode k = 2,2.5,0.38679,0.36977,0.4038,
+5.1,Mean transmissivity of the matched mode k = 3,0,0.47049,0.44308,0.4979,
+5.1,Mean transmissivity of the matched mode k = 3,1.25,0.32062,0.30106,0.34018,
+5.1,Mean transmissivity of the matched mode k = 3,2.5,0.21581,0.20018,0.23144,
+5.1,Mean transmissivity of the matched mode k = 4,0,0.23593,0.21895,0.25291,
+5.1,Mean transmissivity of the matched mode k = 4,1.25,0.12265,0.11078,0.13452,
+5.1,Mean transmissivity of the matched mode k = 4,2.5,0.06508,0.05702,0.07314,
+5.1,Matched modes with a transmissivity of at most 1/2 (Section 5.6),0,41.625,39.1225,44.1275,%
+5.1,Matched modes with a transmissivity of at most 1/2 (Section 5.6),1.25,57.625,55.3549,59.8951,%
+5.1,Matched modes with a transmissivity of at most 1/2 (Section 5.6),2.5,70.875,69.3606,72.3894,%
+5.2,ASM with four photons: non-outage probability,0,0.92,0.9,0.93875,
+5.2,ASM with four photons: non-outage probability,1.25,0.84125,0.81875,0.8625,
+5.2,ASM with four photons: non-outage probability,2.5,0.77,0.74875,0.79125,
+5.2,ASM with four photons: Bell pairs that Bob keeps,0,2.20041,2.14209,2.25872,pairs per channel use
+5.2,ASM with four photons: Bell pairs that Bob keeps,1.25,1.67433,1.6263,1.72236,pairs per channel use
+5.2,ASM with four photons: Bell pairs that Bob keeps,2.5,1.28301,1.24079,1.32523,pairs per channel use
+5.2,ASM with four photons: outages in the weakest mode,0,82.8125,,,%
+5.2,ASM with four photons: outages in the weakest mode,1.25,84.252,,,%
+5.2,ASM with four photons: outages in the weakest mode,2.5,84.2391,,,%
+5.2,ASM with three photons: non-outage probability,0,0.98167,0.97,0.99167,
+5.2,ASM with three photons: non-outage probability,1.25,0.96833,0.955,0.98167,
+5.2,ASM with three photons: non-outage probability,2.5,0.95667,0.94,0.97167,
+5.2,ASM with three photons: Bell pairs that Bob keeps,0,1.97517,1.93113,2.01921,pairs per channel use
+5.2,ASM with three photons: Bell pairs that Bob keeps,1.25,1.54746,1.50891,1.586,pairs per channel use
+5.2,ASM with three photons: Bell pairs that Bob keeps,2.5,1.20846,1.17221,1.2447,pairs per channel use
+5.3,SISO: aggregate rate,0,0.95971,0.9526,0.96681,ebits per channel use
+5.3,SISO: aggregate rate,1.25,0.84638,0.83393,0.85883,ebits per channel use
+5.3,SISO: aggregate rate,2.5,0.74282,0.72587,0.75978,ebits per channel use
+5.3,Fixed modes: aggregate rate,0,0.86612,0.85101,0.88124,ebits per channel use
+5.3,Fixed modes: aggregate rate,1.25,0.66169,0.64441,0.67898,ebits per channel use
+5.3,Fixed modes: aggregate rate,2.5,0.50441,0.48545,0.52338,ebits per channel use
+5.3,"[[4,2,2]] code: aggregate rate",0,0.12226,0.08887,0.15565,ebits per channel use
+5.3,"[[4,2,2]] code: aggregate rate",1.25,0.02863,0.01547,0.04178,ebits per channel use
+5.3,"[[4,2,2]] code: aggregate rate",2.5,0.0096,0.00312,0.01608,ebits per channel use
+5.3,Symmetric subspace: aggregate rate,0,1.15982,1.12241,1.19723,ebits per channel use
+5.3,Symmetric subspace: aggregate rate,1.25,0.80539,0.77806,0.83273,ebits per channel use
+5.3,Symmetric subspace: aggregate rate,2.5,0.57783,0.55486,0.60079,ebits per channel use
+5.3,Tx precoding: aggregate rate,0,1.84214,1.76652,1.91776,ebits per channel use
+5.3,Tx precoding: aggregate rate,1.25,1.23074,1.17796,1.28352,ebits per channel use
+5.3,Tx precoding: aggregate rate,2.5,0.86307,0.82479,0.90134,ebits per channel use
+5.3,Rx combining: aggregate rate,0,1.7864,1.70721,1.86559,ebits per channel use
+5.3,Rx combining: aggregate rate,1.25,1.19666,1.13965,1.25366,ebits per channel use
+5.3,Rx combining: aggregate rate,2.5,0.83156,0.78606,0.87706,ebits per channel use
+5.3,ASM: aggregate rate,0,2.0105,1.95147,2.06953,ebits per channel use
+5.3,ASM: aggregate rate,1.25,1.46908,1.42378,1.51437,ebits per channel use
+5.3,ASM: aggregate rate,2.5,1.1028,1.06475,1.14086,ebits per channel use
+5.3,"Gain of ASM over Tx precoding, the second-best strategy",0,9.13971,7.51403,10.9169,%
+5.3,"Gain of ASM over Tx precoding, the second-best strategy",1.25,19.3656,17.1727,21.7169,%
+5.3,"Gain of ASM over Tx precoding, the second-best strategy",2.5,27.7774,25.2419,30.3099,%
+5.3,Rate of ASM relative to SISO,0,2.09491,2.03911,2.14966,
+5.3,Rate of ASM relative to SISO,1.25,1.73572,1.69195,1.77791,
+5.3,Rate of ASM relative to SISO,2.5,1.48461,1.44592,1.5232,
+5.3,Fixed modes with four photons: aggregate rate,0,0.37406,0.28974,0.45838,ebits per channel use
+5.3,Fixed modes with four photons: aggregate rate,1.25,0.14438,0.10083,0.18794,ebits per channel use
+5.3,Fixed modes with four photons: aggregate rate,2.5,0.07033,0.04301,0.09765,ebits per channel use
+5.3,"[[4,2,2]] code on the matched modes of ASM",0,0.69728,0.64731,0.74724,ebits per channel use
+5.3,"[[4,2,2]] code on the matched modes of ASM",1.25,0.32113,0.29231,0.34994,ebits per channel use
+5.3,"[[4,2,2]] code on the matched modes of ASM",2.5,0.14174,0.12553,0.15795,ebits per channel use
+5.3,"[[4,2,2]] code: rate on matched modes relative to fixed modes",0,5.70322,4.61588,7.35277,
+5.3,"[[4,2,2]] code: rate on matched modes relative to fixed modes",1.25,11.2183,7.91393,18.1392,
+5.3,"[[4,2,2]] code: rate on matched modes relative to fixed modes",2.5,14.7607,8.98985,33.732,
+5.4,ASM with four photons in every channel use: change of the rate,0,-0.15028,-0.27114,-0.04639,%
+5.4,ASM with four photons in every channel use: change of the rate,1.25,-0.68985,-0.90688,-0.48479,%
+5.4,ASM with four photons in every channel use: change of the rate,2.5,-2.0692,-2.45568,-1.70457,%
+5.4,ASM with four photons: rate per photon,0,0.50187,,,ebits per photon
+5.4,ASM with four photons: rate per photon,1.25,0.36474,,,ebits per photon
+5.4,ASM with four photons: rate per photon,2.5,0.27,,,ebits per photon
+5.4,Selection of the modes: increase of the rate per photon,0,29.0293,,,%
+5.4,Selection of the modes: increase of the rate per photon,1.25,46.3059,,,%
+5.4,Selection of the modes: increase of the rate per photon,2.5,63.9061,,,%
+5.5,Symmetric subspace with all light: rate,0,1.56793,1.53989,1.59597,ebits per channel use
+5.5,Symmetric subspace with all light: rate,1.25,1.27221,1.24127,1.30314,ebits per channel use
+5.5,Symmetric subspace with all light: rate,2.5,1.04645,1.01366,1.07924,ebits per channel use
+5.5,Rx combining with all light: rate,0,2.48143,2.42016,2.5427,ebits per channel use
+5.5,Rx combining with all light: rate,1.25,2.04091,1.9736,2.10822,ebits per channel use
+5.5,Rx combining with all light: rate,2.5,1.69379,1.62327,1.76432,ebits per channel use
+5.5,ASM with all light: rate,0,2.67325,2.63309,2.71342,ebits per channel use
+5.5,ASM with all light: rate,1.25,2.25689,2.20959,2.30419,ebits per channel use
+5.5,ASM with all light: rate,2.5,1.92095,1.86768,1.97421,ebits per channel use
+5.5,All light: gain of ASM over Rx combining,0,7.73031,6.53672,8.99093,%
+5.5,All light: gain of ASM over Rx combining,1.25,10.5823,9.08707,12.112,%
+5.5,All light: gain of ASM over Rx combining,2.5,13.411,11.6083,15.3751,%
+5.5,Four receive modes: gain of ASM over the symmetric subspace strategy,0,73.3466,72.1763,74.5437,%
+5.5,Four receive modes: gain of ASM over the symmetric subspace strategy,1.25,82.4047,80.7846,84.0089,%
+5.5,Four receive modes: gain of ASM over the symmetric subspace strategy,2.5,90.8535,88.7626,93.0326,%
+5.5,All light: gain of ASM over the symmetric subspace strategy,0,70.496,69.3744,71.6871,%
+5.5,All light: gain of ASM over the symmetric subspace strategy,1.25,77.3997,76.0543,78.7161,%
+5.5,All light: gain of ASM over the symmetric subspace strategy,2.5,83.5681,82.0167,85.0823,%
+5.5,ASM with four receive modes relative to the symmetric subspace strategy with all light,0,28.2268,25.1421,31.1459,%
+5.5,ASM with four receive modes relative to the symmetric subspace strategy with all light,1.25,15.4749,12.6572,18.1575,%
+5.5,ASM with four receive modes relative to the symmetric subspace strategy with all light,2.5,5.38519,2.78966,8.02667,%
+5.5,Four symmetric photons in the single beam of SISO: rate,0,2.1706,2.14535,2.19585,ebits per channel use
+5.5,Four symmetric photons in the single beam of SISO: rate,1.25,1.77802,1.74054,1.8155,ebits per channel use
+5.5,Four symmetric photons in the single beam of SISO: rate,2.5,1.46665,1.42146,1.51183,ebits per channel use
+5.5,Four symmetric photons in the single beam relative to ASM,0,7.96279,5.41521,10.728,%
+5.5,Four symmetric photons in the single beam relative to ASM,1.25,21.0299,18.1358,24.1725,%
+5.5,Four symmetric photons in the single beam relative to ASM,2.5,32.9925,29.4706,36.7256,%
+5.5,Modes optimized for the statistics: rate of Tx precoding,0,1.93236,1.85052,2.01421,ebits per channel use
+5.5,Modes optimized for the statistics: rate of Tx precoding,1.25,1.31534,1.25787,1.37281,ebits per channel use
+5.5,Modes optimized for the statistics: rate of Tx precoding,2.5,0.93063,0.88896,0.97229,ebits per channel use
+5.5,Modes optimized for the statistics: rate of Rx combining,0,1.94812,1.86093,2.0353,ebits per channel use
+5.5,Modes optimized for the statistics: rate of Rx combining,1.25,1.32615,1.26997,1.38232,ebits per channel use
+5.5,Modes optimized for the statistics: rate of Rx combining,2.5,0.93515,0.89074,0.97956,ebits per channel use
+5.5,Modes optimized for the statistics: rate of ASM,0,2.15038,2.08435,2.2164,ebits per channel use
+5.5,Modes optimized for the statistics: rate of ASM,1.25,1.55345,1.50572,1.60118,ebits per channel use
+5.5,Modes optimized for the statistics: rate of ASM,2.5,1.15863,1.1174,1.19985,ebits per channel use
+5.5,Modes optimized for the statistics: gain of ASM over Rx combining,0,10.3825,8.62001,12.2852,%
+5.5,Modes optimized for the statistics: gain of ASM over Rx combining,1.25,17.1402,15.2592,19.1304,%
+5.5,Modes optimized for the statistics: gain of ASM over Rx combining,2.5,23.8975,21.6687,26.2731,%
+5.6,Gain without turbulence at z = 1 km,0,1.2874,0.74738,1.85781,%
+5.6,Gain without turbulence at z = 5 km,0,18.2855,16.1929,20.3498,%
+5.6,Smallest maximum of the gain over the link lengths (z = 5 km),1.5,21.083,19.1207,23.0496,%
+5.6,Largest maximum of the gain over the link lengths (z = 2.75 km),4,30.9099,28.507,33.4113,%
+5.6,Rytov variance with zero gain at z = 1 km,,3.5608,,,
+5.6,Rytov variance with zero gain at z = 3 km,,7.35253,,,
+5.6,Rytov variance with zero gain at z = 5 km,,8.83412,,,
+5.6,Link of 1 km: light in Bob's 66 receive modes that lies in his four modes,3.5,35.4562,34.1864,36.7539,%
+5.6,Link of 1 km: SISO,3.5,0.91715,0.91201,0.92229,ebits per channel use
+5.6,Link of 1 km: ASM with 66 receive modes,3.5,2.76854,2.74286,2.79422,ebits per channel use
+5.6,Link of 1 km: light in Bob's 66 receive modes that lies in his four modes,4.5,30.2167,29.0015,31.4778,%
+5.6,Link of 1 km: SISO,4.5,0.88412,0.87655,0.89169,ebits per channel use
+5.6,Link of 1 km: ASM with 66 receive modes,4.5,2.54169,2.51236,2.57102,ebits per channel use
+5.6,Link of 3 km: light in Bob's 66 receive modes that lies in his four modes,7.5,39.0109,37.6641,40.3079,%
+5.6,Link of 3 km: SISO,7.5,0.44695,0.42545,0.46845,ebits per channel use
+5.6,Link of 3 km: ASM with 66 receive modes,7.5,1.12999,1.07811,1.18188,ebits per channel use
+5.6,Link of 3 km: light in Bob's 66 receive modes that lies in his four modes,9.5,34.2037,32.8987,35.4738,%
+5.6,Link of 3 km: SISO,9.5,0.37288,0.35219,0.39357,ebits per channel use
+5.6,Link of 3 km: ASM with 66 receive modes,9.5,0.92348,0.87606,0.97091,ebits per channel use
+5.6,Link of 5 km: light in Bob's 66 receive modes that lies in his four modes,9,44.5253,42.8558,46.0784,%
+5.6,Link of 5 km: SISO,9,0.25512,0.23731,0.27292,ebits per channel use
+5.6,Link of 5 km: ASM with 66 receive modes,9,0.55451,0.51783,0.59119,ebits per channel use
+5.6,Link of 5 km: light in Bob's 66 receive modes that lies in his four modes,10,42.1299,40.4201,43.7179,%
+5.6,Link of 5 km: SISO,10,0.2323,0.21524,0.24936,ebits per channel use
+5.6,Link of 5 km: ASM with 66 receive modes,10,0.50695,0.472,0.54191,ebits per channel use
+5.6,"Gain over Fixed modes, the best strategy without pointing error",0,-11.1884,-11.6383,-10.7601,%
+5.6,Age of the CSI at Rx with zero gain,1.25,0.45431,,,ms
+5.6,Gain for an age of 0.5 ms without a further drift,1.25,17.8425,15.0472,20.8364,%
+5.6,Age of the CSI at Rx with zero gain,2.5,0.33912,,,ms
+5.6,Gain for an age of 0.5 ms without a further drift,2.5,13.097,8.80401,17.4012,%
+5.6,Loss per mode device with zero gain,0,0.34292,,,dB
+5.6,Loss per mode device with zero gain,1.25,0.73093,,,dB
+5.6,Loss per mode device with zero gain,2.5,0.82417,,,dB
+5.6,Largest gain with one-way communication,0.5,9.83131,7.45953,12.2991,%
+5.6,Rytov variance with zero gain for one-way communication,,0.88483,,,
+5.6,Round trip of the light over 3 km,,0.02001,,,ms

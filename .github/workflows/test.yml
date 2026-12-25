@@ -1,0 +1,38 @@
+name: Test the package and notebooks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.14"
+      - name: Install from the lock file
+        run: uv sync --locked --extra test --extra notebooks --python 3.11
+      - name: Check code and run the test suite
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+          uv run --no-sync python -m pytest -q
+      - name: Install LuaLaTeX, PGFPlots and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-pictures texlive-latex-extra poppler-utils
+      - name: Execute all four notebooks with fresh kernels
+        run: uv run --no-sync python scripts/execute_notebooks.py

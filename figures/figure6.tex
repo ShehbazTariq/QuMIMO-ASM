@@ -1,0 +1,24 @@
+% Figure 6: numerical accuracy. accuracy0 and accuracy1: Rytov variance 1.25 and 2.5
+\documentclass[10pt,tikz,border=0pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{acc/.style={only marks,line width=.8pt,/pgfplots/error bars/y dir=both,/pgfplots/error bars/y explicit,
+    /pgfplots/error bars/error bar style={line width=.8pt},/pgfplots/error bars/error mark options={rotate=90,mark size=1.6pt,line width=.8pt}},
+  s0/.style={cBlue,mark options={solid,fill=white,line width=.7pt}},s1/.style={cRed,mark options={solid,fill=cRed,line width=.7pt}}}
+\newcommand{\pt}[4]{\addplot[acc,s#1,mark=#2,mark size=1.9pt,forget plot] table[x expr=\thisrow{x}+#3,y=#4,y error plus=#4plus,y error minus=#4minus]{accuracy#1.dat};}
+\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=14mm},width=50mm,height=36mm,xmin=.5,xmax=5.5,xtick={1,...,5},
+  xticklabels={{Finer\\grid},{Wider\\grid},{More\\screens},{$L_0=$\\5\,m},{$L_0=$\\80\,m}},x tick label style={align=center,font=\footnotesize},xmajorgrids=false,
+  extra y ticks={0},extra y tick labels={},extra y tick style={major grid style={black!60,thin}},ylabel style={yshift=-1ex},
+  legend style={at={(.985,.975)},anchor=north east}]
+\nextgroupplot[title={\textbf{(a)}},ymin=-5,ymax=10,ytick={-5,0,5,10},ylabel={$\delta\mathcal R$ (\%)}]
+\pt{0}{*}{-.14}{rate}\pt{1}{*}{.14}{rate}
+\addlegendimage{only marks,s0,mark=*,mark size=1.9pt}\addlegendentry{$\sigma_R^2=1.25$}
+\addlegendimage{only marks,s1,mark=*,mark size=1.9pt}\addlegendentry{$\sigma_R^2=2.5$}
+\nextgroupplot[title={\textbf{(b)}},ymin=-5,ymax=10,ytick={-5,0,5,10},ylabel={$\delta G$ (points)}]
+\pt{0}{*}{-.27}{rx}\pt{1}{*}{-.09}{rx}\pt{0}{triangle*}{.09}{tx}\pt{1}{triangle*}{.27}{tx}
+\addlegendimage{only marks,black,mark=*,mark size=1.9pt,mark options={solid,fill=white,line width=.7pt}}\addlegendentry{Gain over Rx combining}
+\addlegendimage{only marks,black,mark=triangle*,mark size=1.9pt,mark options={solid,fill=white,line width=.7pt}}\addlegendentry{Gain over Tx precoding}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

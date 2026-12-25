@@ -1,0 +1,20 @@
+% Notebook 3: probabilities that photon i arrives in output mode j for three strategies in one channel realization
+\documentclass[10pt,tikz,border=0pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[paper,group style={group size=3 by 1,horizontal sep=11mm},width=34mm,height=34mm,grid=none,axis on top,y dir=reverse,
+  xmin=.5,xmax=4.5,ymin=.5,ymax=4.5,xtick={1,...,4},ytick={1,...,4},major tick length=0pt,xlabel={Photon},ylabel={Output mode},
+  ylabel style={yshift=-1ex},colormap name=power,point meta min=0,point meta max=1,
+  probability/.style={matrix plot*,mesh/cols=4,point meta=explicit,every node near coord/.append style={anchor=center,font=\scriptsize},
+    nodes near coords={\ifdim\pgfplotspointmetatransformed pt>500pt\color{white}\else\color{black}\fi
+      \pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}}}]
+\nextgroupplot[title={\textbf{(a)} Fixed modes}]
+\addplot[probability] table[x=photon,y=output,meta=fixed]{matrices.dat};
+\nextgroupplot[title={\textbf{(b)} Rx combining}]
+\addplot[probability] table[x=photon,y=output,meta=rx]{matrices.dat};
+\nextgroupplot[title={\textbf{(c)} ASM},colorbar,colorbar style={width=2.5mm,ytick={0,.2,...,1},y dir=normal,major tick length=2pt,ylabel={Probability}}]
+\addplot[probability] table[x=photon,y=output,meta=asm]{matrices.dat};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,38 @@
+% Common style of all figures. They have the text width of the paper (372 pt).
+\usepackage{amsmath,bm}
+\usepackage{pgfplots}
+\usepgfplotslibrary{fillbetween,groupplots,ternary}
+\usetikzlibrary{plotmarks,calc,arrows.meta}
+\pgfplotsset{compat=1.18,
+  paper/.style={scale only axis,axis lines=box,tick align=inside,tick pos=both,
+    axis line style={black,thin},tick style={black,thin},major tick length=2.2pt,
+    tick label style={font=\footnotesize},label style={font=\footnotesize},
+    title style={font=\footnotesize,yshift=-1.2ex},
+    grid=major,major grid style={black!14,very thin},scaled ticks=false,
+    every axis plot/.append style={line width=.85pt,mark size=1.35pt,mark options={solid,line width=.55pt}},
+    legend cell align=left,
+    legend style={font=\scriptsize,fill=white,fill opacity=.8,text opacity=1,draw=black,thin,
+      inner xsep=2.5pt,inner ysep=1.5pt,row sep=-1.5pt}},
+}
+\definecolor{cRed}{HTML}{D7191C}
+\definecolor{cBlue}{HTML}{1F4FD8}
+\definecolor{cGreen}{HTML}{0B7A2A}
+\definecolor{cOrange}{HTML}{E07B00}
+\definecolor{cGray}{HTML}{6B7280}
+\definecolor{cPurple}{HTML}{7B3FA0}
+\pgfplotsset{colormap={power}{rgb255=(255,255,255) rgb255=(177,211,235) rgb255=(59,134,188)
+  rgb255=(20,88,157) rgb255=(8,44,96)}}
+% Colors and marks of the transmission strategies
+\pgfplotsset{
+  asm/.style={cRed,mark=star,mark size=2pt,line width=1.1pt},
+  rx/.style={black,dashed,mark=diamond*,mark size=1.8pt,mark options={solid,fill=white}},
+  tx/.style={cGreen,dashed,mark=triangle*,mark size=1.7pt,mark options={solid,fill=white}},
+  symmetric/.style={cPurple,dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt,mark=pentagon*,mark size=1.6pt,mark options={solid,fill=white}},
+  siso/.style={cGray,mark=*,mark options={solid,fill=white}},
+  fixed/.style={cOrange,dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt,mark=square*,mark options={solid,fill=white}},
+  code/.style={cBlue,densely dotted,mark=triangle*,mark size=1.7pt,mark options={solid,fill=white,rotate=180}}}
+% \band{file}{column}{color}: confidence interval in the columns <column>L and <column>U
+\newcommand{\band}[3]{%
+  \addplot[draw=none,forget plot,name path=L] table[x=x,y=#2L]{#1};
+  \addplot[draw=none,forget plot,name path=U] table[x=x,y=#2U]{#1};
+  \addplot[#3,fill opacity=.15,draw=none,forget plot] fill between[of=L and U];}

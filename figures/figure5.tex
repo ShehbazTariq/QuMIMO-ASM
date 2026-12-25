@@ -1,0 +1,50 @@
+% Figure 5: gain of ASM for different links, devices and classical communication
+% Files <panel>0, <panel>1, <panel>2: Rytov variance 0, 1.25 and 2.5, gain g with its confidence interval in percent
+\documentclass[10pt,tikz,border=0pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{
+  gain/.style={paper,ylabel style={yshift=-1.9ex},xlabel style={yshift=.4ex},ymin=-44,ymax=44,ytick={-40,-20,0,20,40},
+    extra y ticks={0},extra y tick labels={},extra y tick style={major grid style={black!65,thin}}},
+  s0/.style={black,mark=*,mark options={solid,fill=white}},
+  s1/.style={cBlue,mark=square*,mark options={solid,fill=white}},
+  s2/.style={cRed,mark=triangle*,mark size=1.7pt,mark options={solid,fill=white}}}
+\newcommand{\three}[1]{\band{#10.dat}{g}{black}\band{#11.dat}{g}{cBlue}\band{#12.dat}{g}{cRed}%
+  \addplot[s0] table[x=x,y=g]{#10.dat};\addplot[s1] table[x=x,y=g]{#11.dat};\addplot[s2] table[x=x,y=g]{#12.dat};}
+\newcommand{\strengths}{\legend{$\sigma_R^2=0$,$\sigma_R^2=1.25$,$\sigma_R^2=2.5$}}
+\begin{axis}[name=H,paper,width=43mm,height=38mm,view={0}{90},grid=none,tick align=outside,tick pos=left,axis on top,title={\textbf{(a)}},
+  xlabel={Link length $z$ (km)},ylabel={Rytov variance $\sigma_R^2$},xlabel style={yshift=.4ex},ylabel style={yshift=-1ex},
+  xmin=1,xmax=5,ymin=0,ymax=10,xtick={1,2,3,4,5},ytick={0,2.5,5,7.5,10},
+  zmin=-1000,zmax=1000,ztick=\empty,point meta min=-63,point meta max=31.5,
+  colormap={field}{rgb255(0cm)=(0,0,255) rgb255(2cm)=(255,255,255) rgb255(3cm)=(255,0,0)},
+  colorbar,colorbar style={title={$G$ (\%)},title style={font=\footnotesize,yshift=-1ex},width=2.8mm,at={(1.05,0)},anchor=south west,
+    grid=none,major tick length=0pt,ytick={-60,-30,0,30},tick label style={font=\footnotesize}}]
+\addplot3[surf,shader=interp,mesh/cols=65,mesh/ordering=x varies] table[x=z,y=x,z=gain]{map.dat};
+\addplot3[black,very thick,dash pattern=on .15pt off 1.8pt,line cap=round] table[x=z,y=x,z expr=900]{line.dat};
+\end{axis}
+\begin{axis}[name=P,gain,width=43mm,height=38mm,at={($(H.south east)+(28.6mm,0)$)},anchor=south west,title={\textbf{(b)}},
+  xmin=-.4,xmax=10.4,xtick={0,2.5,5,7.5,10},xlabel={Pointing error $\sigma_{\mathrm p}$ (\textmu rad)},ylabel={$G$ (\%)},
+  legend style={at={(.5,.03)},anchor=south}]
+\three{pointing}\strengths
+\end{axis}
+\pgfplotsset{short legend/.style={legend image code/.code={\draw[mark repeat=2,mark phase=2] plot coordinates {(0cm,0cm)({#1/2},0cm)(#1,0cm)};}}}
+\begin{groupplot}[gain,ymin=-53,ymax=62,width=30.8mm,height=32mm,group style={group size=3 by 1,horizontal sep=11.6mm}]
+\nextgroupplot[at={($(H.south west)-(0,46mm)$)},anchor=south west,title={\textbf{(c)}},xmin=-.025,xmax=.525,
+  xtick={0,.1,.2,.3,.4,.5},xticklabels={0,0.1,0.2,0.3,0.4,0.5},xlabel={Age of CSI at Rx (ms)},ylabel={$G$ (\%)},
+  legend style={at={(.025,.025)},anchor=south west,inner sep=1.2pt},short legend=.34cm]
+\three{age}\strengths
+\addplot[cBlue,densely dashed,line width=.7pt,forget plot] table[x=x,y=g]{drift1.dat};
+\addplot[cRed,densely dashed,line width=.7pt,forget plot] table[x=x,y=g]{drift2.dat};
+\nextgroupplot[title={\textbf{(d)}},xmin=-.07,xmax=1.57,xtick={0,.5,1,1.5},xlabel={Loss per mode device (dB)},ylabel={$G$ (\%)},
+  legend style={at={(.98,.975)},anchor=north east,inner sep=1.2pt},short legend=.34cm]
+\three{loss}\strengths
+\nextgroupplot[title={\textbf{(e)}},xmin=-.12,xmax=2.62,xtick={0,.5,...,2.5},xlabel={Rytov variance $\sigma_R^2$},ylabel={$G$ (\%)},
+  legend style={at={(.03,.97)},anchor=north west},short legend=.4cm]
+\band{two-way.dat}{g}{cGreen}\band{one-way.dat}{g}{cPurple}
+\addplot[cGreen,mark=diamond*,mark size=1.7pt,mark options={solid,fill=white}] table[x=x,y=g]{two-way.dat};
+\addplot[cPurple,dashed,mark=pentagon*,mark size=1.5pt,mark options={solid,fill=white}] table[x=x,y=g]{one-way.dat};
+\legend{Two-way,One-way}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,20 @@
+% Figure 3: fidelity and non-outage probability of the delivered Bell pairs
+\documentclass[10pt,tikz,border=0pt]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\newcommand{\curves}[1]{\foreach \s/\c in {asm/cRed,rx/black,tx/cGreen,fixed/cOrange,code/cBlue}{\edef\t{\noexpand\band{#1}{\s}{\c}\noexpand\addplot[\s] table[x=x,y=\s]{#1};}\t}}
+\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=13.5mm},width=50mm,height=38mm,
+  xmin=-.06,xmax=2.56,xtick={0,.5,...,2.5},xlabel={Rytov variance $\sigma_R^2$},ylabel style={yshift=-1ex}]
+\nextgroupplot[title={\textbf{(a)}},ymin=.5,ymax=1.02,ytick={.5,.6,...,1},ylabel={Stream entanglement fidelity $F_k$},
+  legend to name=leg,legend columns=5,legend style={column sep=3pt,/tikz/every even column/.append style={column sep=7pt}}]
+\curves{a.dat}
+\legend{ASM,Rx combining,Tx precoding,Fixed modes,{$[[4,2,2]]$ code}}
+\draw[black!65,thin] (axis cs:-.06,.9) -- (axis cs:2.56,.9);
+\node[anchor=north east,font=\footnotesize,inner sep=1.5pt] at (axis cs:2.5,.895) {$F_{\min}$};
+\nextgroupplot[title={\textbf{(b)}},ymin=0,ymax=1.04,ytick={0,.2,...,1},ylabel={Non-outage probability $P_{\mathrm{no}}$}]
+\curves{b.dat}
+\end{groupplot}
+\node[anchor=south] at ($(group c1r1.north west)!.5!(group c2r1.north east)+(0,5mm)$) {\pgfplotslegendfromname{leg}};
+\end{tikzpicture}
+\end{document}

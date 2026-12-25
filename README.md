@@ -1,0 +1,105 @@
+# QuMIMO-ASM
+
+Code and data of the paper **Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence**.
+
+Alice and Bob share Bell pairs over a free-space optical link. Alice sends several photons at the same time in different spatial modes, but diffraction, turbulence and pointing errors result in photon loss and in crosstalk between the modes. The paper describes the transmission as an error recovery problem with an encoder at Alice, a quantum multiple-input multiple-output (QuMIMO) channel and a decoder at Bob. With exact channel state information (CSI), ideal devices and at most one photon per mode, matching the spatial modes at both stations factorizes the channel for several indistinguishable photons into independent erasure channels, one for each Bell pair. Adaptive spatial multiplexing (ASM) uses this result. It adapts the spatial modes at both stations and the number of Bell pairs to the estimated channel.
+
+This repository simulates the link, calculates the fidelity and the rate of ASM and of six other transmission strategies, and contains the data of all figures.
+
+![Aggregate rate and rate per photon of seven transmission strategies as a function of the Rytov variance](docs/figures/transmission_strategies.png)
+
+**Comparison of transmission strategies in atmospheric turbulence (Figure 4 of the paper).** (a) Aggregate rate with two-way classical communication. (b) Rate per transmitted photon. ASM adapts the modes at both stations, Tx precoding only at the transmitter and Rx combining only at the receiver. SISO sends one photon in a single beam. Shaded bands show confidence intervals of the means.
+
+## Figures and data
+
+The script [simulate.py](scripts/simulate.py) calculates the channel matrices. One script for each of Figures 2 to 6 then evaluates them and writes the numerical results to `data`, and [draw_figures.py](scripts/draw_figures.py) draws the figures from these tables. The [reproduction guide](docs/reproduction.md) lists the commands and the computing times.
+
+| Result | Content | Script | Data |
+|---|---|---|---|
+| Figure 2a, b | Crosstalk and loss of the fixed modes | [figure2.py](scripts/figure2.py) | [figure2ab_fixed_modes.csv](data/figure2ab_fixed_modes.csv) |
+| Figure 2c | Transmissivities of the matched modes | [figure2.py](scripts/figure2.py) | [figure2c_matched_modes.csv](data/figure2c_matched_modes.csv) |
+| Figure 3 | Stream entanglement fidelity and non-outage probability | [figure3.py](scripts/figure3.py) | [figure3_fidelity.csv](data/figure3_fidelity.csv) |
+| Figure 4 | Aggregate rate and rate per photon | [figure4.py](scripts/figure4.py) | [figure4_rates.csv](data/figure4_rates.csv), [figure4_realizations.csv](data/figure4_realizations.csv) |
+| Figure 5a | Gain for different link lengths and turbulence strengths | [figure5.py](scripts/figure5.py) | [figure5a_map.csv](data/figure5a_map.csv), [figure5a_accuracy.csv](data/figure5a_accuracy.csv) |
+| Figure 5b | Gain for different pointing errors | [figure5.py](scripts/figure5.py) | [figure5b_pointing.csv](data/figure5b_pointing.csv) |
+| Figure 5c | Gain for different ages of the CSI | [figure5.py](scripts/figure5.py) | [figure5c_csi_age.csv](data/figure5c_csi_age.csv) |
+| Figure 5d | Gain for different losses of the devices that transform the modes (mode devices) | [figure5.py](scripts/figure5.py) | [figure5d_device_loss.csv](data/figure5d_device_loss.csv) |
+| Figure 5e | Gain with two-way and one-way communication | [figure5.py](scripts/figure5.py) | [figure5e_communication.csv](data/figure5e_communication.csv) |
+| Figure 6 | Numerical accuracy | [figure6.py](scripts/figure6.py) | [figure6_accuracy.csv](data/figure6_accuracy.csv) |
+| Numbers in Section 5 | Values and confidence intervals that support the statements in the text | [section5.py](scripts/section5.py) | [section5_numbers.csv](data/section5_numbers.csv) |
+| Section 5.5 | Spatial modes that are optimized for the channel statistics | [optimize_modes.py](scripts/optimize_modes.py) | [statistical_modes.csv](data/statistical_modes.csv) |
+| Section 8.3 | Numerical optimization of the transformations, flags with more detail | [section8.py](scripts/section8.py) | [section8_numbers.csv](data/section8_numbers.csv) |
+
+The columns of the tables have the following meaning.
+
+- `rate` and the columns named after a strategy, for example `asm`, contain the aggregate rate in ebits per channel use, where one ebit is the entanglement of one Bell pair.
+- `gain` is the relative difference between the aggregate rate of ASM and the highest rate among the other strategies, and `best_other` is the strategy with this highest rate.
+- `photons` in [figure4_rates.csv](data/figure4_rates.csv) is the mean number of photons at the highest rate. `rate_per_photon` is in ebits per transmitted photon and belongs to `fewest_photons`, the smallest mean number of photons for a rate within 5% of the highest rate.
+- `low`, `high` and the endings `_low` and `_high` mark the limits of the confidence intervals, i.e., about two standard errors on each side of the value.
+- Gains and relative changes of a rate are in percent, and changes of a gain are in percentage points. Other units are part of the column name or listed in the column `unit`.
+
+Table 1 (transmission strategies) is implemented in [strategies.py](src/qumimo_asm/strategies.py), and Table 2 (simulation parameters) in [parameters.py](src/qumimo_asm/parameters.py) and [link.py](src/qumimo_asm/link.py). Figure 1 is a sketch without numerical results.
+
+## Installation
+
+The code needs Python 3.11 to 3.13. The following commands use [uv](https://docs.astral.sh/uv/) and are run in the folder of the repository. The [reproduction guide](docs/reproduction.md#environment) also describes the installation with pip.
+
+```bash
+uv sync --locked --extra notebooks --extra test --python 3.11
+uv run --no-sync python -m pytest -q
+uv run --no-sync jupyter lab
+```
+
+[Drawing the figures](docs/reproduction.md#figures) also needs LuaLaTeX with PGFPlots and Poppler. This includes running the notebooks, since they contain figures.
+
+## Notebooks
+
+The notebooks explain the model step by step. They contain their results and can be read without running them. Each one runs independently within about one minute.
+
+| Notebook | Content |
+|---|---|
+| [1. Channel matrix](notebooks/01_Channel_Matrix.ipynb) | Simulate the free-space link and calculate crosstalk, loss and matched modes |
+| [2. Error recovery](notebooks/02_Error_Recovery.ipynb) | Encoder, QuMIMO channel and decoder, the Choi operator and its factorization into erasure channels |
+| [3. Transmission strategies](notebooks/03_Transmission_Strategies.ipynb) | Compare ASM with six other strategies for imperfect CSI |
+| [4. Link conditions](notebooks/04_Link_Conditions.ipynb) | Find the links and devices for which ASM is useful, and simulate another link |
+
+## Package
+
+| Module | Content |
+|---|---|
+| [parameters.py](src/qumimo_asm/parameters.py) | Parameters of the link, the modes, the CSI and the mode devices |
+| [optics.py](src/qumimo_asm/optics.py), [link.py](src/qumimo_asm/link.py) | Laguerre–Gaussian modes, phase screens, propagation and the channel matrix |
+| [ensemble.py](src/qumimo_asm/ensemble.py) | Channel matrices for many realizations |
+| [photons.py](src/qumimo_asm/photons.py) | Joint probabilities of erasure flags and Bell states for interfering photons |
+| [codes.py](src/qumimo_asm/codes.py) | The [[4,2,2]] code and the symmetric subspace strategy |
+| [measures.py](src/qumimo_asm/measures.py) | Stream entanglement fidelity, non-outage probability and aggregate rate |
+| [strategies.py](src/qumimo_asm/strategies.py) | The seven transmission strategies with imperfect CSI |
+| [choi.py](src/qumimo_asm/choi.py), [fock.py](src/qumimo_asm/fock.py) | Choi operator of the end-to-end channel and an independent calculation in Fock space |
+| [intervals.py](src/qumimo_asm/intervals.py), [tables.py](src/qumimo_asm/tables.py), [plotting.py](src/qumimo_asm/plotting.py) | Confidence intervals, tables and figures |
+
+The [model page](docs/model.md) lists the symbols of the paper and their names in the code. The following example compares fixed modes with matched modes for a small channel matrix.
+
+```python
+import numpy as np
+
+from qumimo_asm.choi import choi_operator, erasure_choi, product_choi
+from qumimo_asm.measures import two_way_rate
+from qumimo_asm.photons import pair_probabilities
+
+h = np.array([[0.8, 0.3], [-0.2, 0.6]])  # channel matrix of two modes with crosstalk
+u, s, vh = np.linalg.svd(h)
+matched = u.conj().T @ h @ vh.conj().T
+
+rate_fixed = two_way_rate(pair_probabilities(h))
+rate_matched = two_way_rate(pair_probabilities(matched))
+assert rate_fixed < rate_matched
+np.testing.assert_allclose(rate_matched, np.sum(s**2))
+
+# With matched modes, the channel is a product of erasure channels.
+product = product_choi([erasure_choi(tau) for tau in s**2])
+np.testing.assert_allclose(choi_operator(matched), product, atol=1e-12)
+```
+
+## Citation and license
+
+Please cite the paper, S. Tariq and S. Chatzinotas, "Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence", and the [software](CITATION.cff) with the commit that you used. The code is distributed under the [MIT license](LICENSE). Questions and bug reports are welcome as [GitHub issues](https://github.com/ShehbazTariq/QuMIMO-ASM/issues), see the [contribution guide](CONTRIBUTING.md).
