@@ -8,6 +8,7 @@ authors:
     given-names: "Shehbaz"
 version: 1.0.0
 date-released: 2026-12-26
+doi: 10.5281/zenodo.25653829
 license: MIT
 repository-code: "https://github.com/ShehbazTariq/QuMIMO-ASM"
 keywords:

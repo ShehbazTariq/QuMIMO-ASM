@@ -1,5 +1,7 @@
 # QuMIMO-ASM
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25653829.svg)](https://doi.org/10.5281/zenodo.25653829)
+
 Code and data of the paper **Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence**.
 
 Alice and Bob share Bell pairs over a free-space optical link. Alice sends several photons at the same time in different spatial modes, but diffraction, turbulence and pointing errors result in photon loss and in crosstalk between the modes. The paper describes the transmission as an error recovery problem with an encoder at Alice, a quantum multiple-input multiple-output (QuMIMO) channel and a decoder at Bob. With exact channel state information (CSI), ideal devices and at most one photon per mode, matching the spatial modes at both stations factorizes the channel for several indistinguishable photons into independent erasure channels, one for each Bell pair. Adaptive spatial multiplexing (ASM) uses this result. It adapts the spatial modes at both stations and the number of Bell pairs to the estimated channel.
@@ -102,4 +104,4 @@ np.testing.assert_allclose(choi_operator(matched), product, atol=1e-12)
 
 ## Citation and license
 
-Please cite the paper, S. Tariq and S. Chatzinotas, "Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence", and the version of the [software](CITATION.cff) that you used. The code is distributed under the [MIT license](LICENSE). Questions and bug reports are welcome as [GitHub issues](https://github.com/ShehbazTariq/QuMIMO-ASM/issues), see the [contribution guide](CONTRIBUTING.md).
+Please cite the paper, S. Tariq and S. Chatzinotas, "Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence", and the version of the [software](CITATION.cff) that you used. Version 1.0.0 is archived on Zenodo, [doi:10.5281/zenodo.25653829](https://doi.org/10.5281/zenodo.25653829). The code is distributed under the [MIT license](LICENSE). Questions and bug reports are welcome as [GitHub issues](https://github.com/ShehbazTariq/QuMIMO-ASM/issues), see the [contribution guide](CONTRIBUTING.md).
