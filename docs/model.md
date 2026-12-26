@@ -20,7 +20,7 @@ This page summarizes the model of the paper and shows where each part is found i
 | $\rho_{RA'}$, $J$ | State that Alice and Bob share after one channel use, and Choi operator | [choi.py](../src/qumimo_asm/choi.py) |
 | $F_k$, $F_{\min}$, $P_{\mathrm{no}}$ | Stream entanglement fidelity, minimum fidelity of a service and non-outage probability | `measures.stream_fidelity`, `non_outage` |
 | $ℛ$, $f$, $m_f$, $h_f$ | Aggregate rate, combination of erasure flags, number of Bell pairs that remain and entropy of their Bell states | `measures.two_way_rate` |
-| $ℛ_\gamma$ | Rate per photon | `rate_per_photon` in [figure4.py](../scripts/figure4.py) |
+| $ℛ_{\mathrm{ph}}$ | Rate per photon | `rate_per_photon` in [figure4.py](../scripts/figure4.py) |
 | $G$ | Gain of ASM over the best other strategy | `strategies.gain` |
 | $K$, $\phi_q$, $r_{0,q}$ | Propagation operator of a single photon, phase screen and Fried parameter of a slab | [link.py](../src/qumimo_asm/link.py), [optics.py](../src/qumimo_asm/optics.py) |
 | $𝑾$ | Isometry of the link and its environment | `choi.isometry` |
@@ -54,7 +54,7 @@ where $F_{\mathrm e}=\langle\Phi_m|\rho_{RA'}|\Phi_m\rangle$ is the entanglement
 - **Stream entanglement fidelity** $F_k=\langle\Phi^+|\rho_{R_kA'_k}|\Phi^+\rangle$ of the $k$-th Bell pair, i.e., of stream $k$, if Bob does not flag it. The mean fidelity in Figure 3a is the average over all Bell pairs that Bob keeps.
 - **Non-outage probability** $P_{\mathrm{no}}=\frac1m\sum_k\Pr_{𝑯}[F_k\ge F_{\min}]$ with $F_{\min}=0.9$.
 - **Aggregate rate** $ℛ=\sum_f\Pr(f)[m_f-h_f]_+$ in ebits per channel use with two-way classical communication, i.e., the rate of hashing [6] after Bob has reported his flags. One ebit is the entanglement of one Bell pair, and a negative $m_f-h_f$ counts as zero. The rate is evaluated for each channel realization and then averaged. This assumes that the error probabilities are known in each realization, which favors the strategies without CSI. The time for the pilot light, which the strategies with CSI need to estimate the channel, is not included.
-- **Rate per photon** $ℛ_\gamma=𝔼_{𝑯}[ℛ]/𝔼_{𝑯}[n]$ in ebits per photon, i.e., the mean aggregate rate divided by the mean number of transmitted photons.
+- **Rate per photon** $ℛ_{\mathrm{ph}}=𝔼_{𝑯}[ℛ]/𝔼_{𝑯}[n]$ in ebits per photon, i.e., the mean aggregate rate divided by the mean number of transmitted photons.
 
 With one-way communication, Bob returns the CSI but not the flags. Each flagged pair then counts as a random Bell state with an entropy of two bits. The rate is evaluated for each pair and for all pairs together, and the larger value is used (`measures.one_way_rate`).
 
