@@ -102,4 +102,4 @@ np.testing.assert_allclose(choi_operator(matched), product, atol=1e-12)
 
 ## Citation and license
 
-Please cite the paper, S. Tariq and S. Chatzinotas, "Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence", and the [software](CITATION.cff) with the commit that you used. The code is distributed under the [MIT license](LICENSE). Questions and bug reports are welcome as [GitHub issues](https://github.com/ShehbazTariq/QuMIMO-ASM/issues), see the [contribution guide](CONTRIBUTING.md).
+Please cite the paper, S. Tariq and S. Chatzinotas, "Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence", and the version of the [software](CITATION.cff) that you used. The code is distributed under the [MIT license](LICENSE). Questions and bug reports are welcome as [GitHub issues](https://github.com/ShehbazTariq/QuMIMO-ASM/issues), see the [contribution guide](CONTRIBUTING.md).

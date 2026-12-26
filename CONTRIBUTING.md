@@ -1,6 +1,6 @@
 # Contributing
 
-Questions and bug reports are welcome as [GitHub issues](https://github.com/ShehbazTariq/QuMIMO-ASM/issues). For a bug report, please include the commit, the operating system, the Python version and the smallest example that shows the problem, together with the expected and the observed result. Use a synthetic channel matrix or a random seed if your calculation depends on unpublished data.
+Questions and bug reports are welcome as [GitHub issues](https://github.com/ShehbazTariq/QuMIMO-ASM/issues). For a bug report, please include the version or commit, the operating system, the Python version and the smallest example that shows the problem, together with the expected and the observed result. Use a synthetic channel matrix or a random seed if your calculation depends on unpublished data.
 
 For a new transmission strategy, define the encoder and the decoder, the number of photons and the channel state information that each station needs. Compare the strategy with the existing ones for the same channel realizations, and add a test with a known result.
 

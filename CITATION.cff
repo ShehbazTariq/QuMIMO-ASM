@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the paper and this software with the commit that you used."
+message: "Please cite the paper and the version of this software that you used."
 title: "QuMIMO-ASM"
 abstract: "Code and data of the paper Adaptive Spatial Multiplexing for Entanglement Distribution through Atmospheric Turbulence. The code simulates a free-space optical link with several spatial modes and compares transmission strategies for polarization-entangled photon pairs."
 type: software
@@ -7,6 +7,7 @@ authors:
   - family-names: "Tariq"
     given-names: "Shehbaz"
 version: 1.0.0
+date-released: 2026-12-26
 license: MIT
 repository-code: "https://github.com/ShehbazTariq/QuMIMO-ASM"
 keywords:
