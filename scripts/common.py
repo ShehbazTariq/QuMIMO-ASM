@@ -32,7 +32,11 @@ SEEDS = range(1, REALIZATIONS + 1)
 POINTING_URAD = (0.0, 1.75, 5.0, 7.0, 10.0)
 AGES_MS = (0.0, 0.1, 0.15, 0.25, 0.35, 0.5)
 
-# Figure 6: one numerical setting is changed at a time, for other realizations than in the results.
+# Figure 6. The pointing error of 3.5 urad is part of the turbulence sweep.
+DIFFRACTION_LENGTHS_KM = tuple(float(z) for z in np.arange(1, 5.01, 0.5))
+IMPAIRMENT_POINTING_URAD = tuple(float(x) for x in range(11))
+
+# Figure 7: one numerical setting is changed at a time, for other realizations than in the results.
 CHECK_SEEDS = range(201, 601)
 _paper = Setting(0.0)
 CHECKS = {
@@ -70,6 +74,10 @@ def map_setting(length_km: float, check: str | None = None) -> Setting:
 
 def map_name(length_km: float, check: str | None = None) -> str:
     return f"map-{length_km:.2f}km" + (f"-{check.replace(' ', '-')}" if check else "")
+
+
+def diffraction_name(length_km: float) -> str:
+    return f"diffraction-{length_km:.2f}km"
 
 
 def pointing_name(urad: float) -> str:

@@ -1,49 +1,57 @@
-"""Figure 6: numerical accuracy of the simulation.
+"""Figure 6: effect of diffraction, pointing errors and turbulence on fixed modes.
 
-    python scripts/simulate.py accuracy
+    python scripts/simulate.py turbulence impairments
     python scripts/figure6.py
 
-One numerical setting is changed at a time, for 400 channel realizations that are
-not used for the results. Table: data/figure6_accuracy.csv with the rates in ebits
-per channel use, the relative change of the rate of ASM in percent and the change
-of its gains in percentage points.
+One impairment is varied at a time, and Alice sends one photon in each of the four LG
+modes. Table: data/figure6_impairments.csv with the probabilities that a photon arrives
+in the correct receive mode, in another of the four receive modes (crosstalk) or in
+none of them (loss), averaged over the modes, and with the fidelity of the Bell pairs
+that Bob does not flag. Diffraction alone is not random, so that its intervals have
+zero width.
 """
 
-from common import CHECKS, STRENGTHS, check_name, compare, parallel, write_table
+from common import (
+    DIFFRACTION_LENGTHS_KM,
+    IMPAIRMENT_POINTING_URAD,
+    diffraction_name,
+    load,
+    pointing_name,
+    write_table,
+)
+from figure2 import fixed_modes
+from figure3 import delivered
 
 from qumimo_asm.intervals import bootstrap
+from qumimo_asm.link import PHOTONS
+from qumimo_asm.measures import stream_statistics
+from qumimo_asm.parameters import RYTOV_SWEEP, Parameters
+from qumimo_asm.photons import pair_probabilities
+
+LENGTH_KM = Parameters().length_m / 1000
+OUTCOMES = ("correct_mode", "crosstalk", "loss")
 
 
-def rates(task):
-    check, rytov = task
-    performance = compare(check_name(check), rytov).all(("asm", "tx", "rx"))
-    return {strategy: result.rate for strategy, result in performance.items()}
-
-
-def changes(new, reference):
-    """Changes with paired intervals, since the seeds of the realizations are the same."""
-    rate = bootstrap(lambda a, b: 100 * (a / b - 1), new["asm"], reference["asm"])
-    gains = []
-    for other in ("rx", "tx"):
-        gains += bootstrap(
-            lambda a, b, c, d: 100 * (a / b - c / d),
-            *(new["asm"], new[other], reference["asm"], reference[other]),
-        )
-    return *rate, *gains
+def evaluate(name, rytov):
+    """Mean probabilities of the three outcomes and mean fidelity, with their intervals."""
+    h = load(name, rytov).matrices[:, PHOTONS, :4]
+    values = []
+    for outcome in fixed_modes(h).mean(axis=1).T:
+        values += bootstrap(lambda x: x, outcome)
+    fidelity = delivered(*stream_statistics(pair_probabilities(h)))[:3]
+    return [*values, *fidelity]
 
 
 if __name__ == "__main__":
-    tasks = [(check, rytov) for rytov in STRENGTHS[1:] for check in CHECKS]
-    results = dict(zip(tasks, parallel(rates, tasks), strict=True))
-    rows = []
-    for (check, rytov), result in results.items():
-        means = [result[strategy].mean() for strategy in ("asm", "tx", "rx")]
-        rows.append([rytov, check, *means, *changes(result, results["reference", rytov])])
+    # Link length in km, pointing error in urad, Rytov variance and stored channel matrices
+    points = [("diffraction", z, 0.0, 0.0, diffraction_name(z)) for z in DIFFRACTION_LENGTHS_KM]
+    for urad in sorted((*IMPAIRMENT_POINTING_URAD, 3.5)):
+        points.append(("pointing error", LENGTH_KM, urad, 0.0, pointing_name(urad)))
+    for rytov in RYTOV_SWEEP:
+        points.append(("turbulence", LENGTH_KM, 0.0, rytov, pointing_name(0.0)))
     write_table(
-        "figure6_accuracy.csv",
-        ["rytov_variance", "setting", "asm", "tx", "rx"]
-        + ["rate_change", "rate_change_low", "rate_change_high"]
-        + ["gain_over_rx_change", "gain_over_rx_change_low", "gain_over_rx_change_high"]
-        + ["gain_over_tx_change", "gain_over_tx_change_low", "gain_over_tx_change_high"],
-        rows,
+        "figure6_impairments.csv",
+        ["impairment", "link_length_km", "pointing_error_urad", "rytov_variance"]
+        + [f"{name}{end}" for name in (*OUTCOMES, "fidelity") for end in ("", "_low", "_high")],
+        [[*labels, *evaluate(name, labels[-1])] for *labels, name in points],
     )

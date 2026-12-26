@@ -14,7 +14,7 @@ This repository simulates the link, calculates the fidelity and the rate of ASM 
 
 ## Figures and data
 
-The script [simulate.py](scripts/simulate.py) calculates the channel matrices. One script for each of Figures 2 to 6 then evaluates them and writes the numerical results to `data`, and [draw_figures.py](scripts/draw_figures.py) draws the figures from these tables. The [reproduction guide](docs/reproduction.md) lists the commands and the computing times.
+The script [simulate.py](scripts/simulate.py) calculates the channel matrices. One script for each of Figures 2 to 7 then evaluates them and writes the numerical results to `data`, and [draw_figures.py](scripts/draw_figures.py) draws the figures from these tables. The [reproduction guide](docs/reproduction.md) lists the commands and the computing times.
 
 | Result | Content | Script | Data |
 |---|---|---|---|
@@ -27,13 +27,16 @@ The script [simulate.py](scripts/simulate.py) calculates the channel matrices. O
 | Figure 5c | Gain for different ages of the CSI | [figure5.py](scripts/figure5.py) | [figure5c_csi_age.csv](data/figure5c_csi_age.csv) |
 | Figure 5d | Gain for different losses of the devices that transform the modes (mode devices) | [figure5.py](scripts/figure5.py) | [figure5d_device_loss.csv](data/figure5d_device_loss.csv) |
 | Figure 5e | Gain with two-way and one-way communication | [figure5.py](scripts/figure5.py) | [figure5e_communication.csv](data/figure5e_communication.csv) |
-| Figure 6 | Numerical accuracy | [figure6.py](scripts/figure6.py) | [figure6_accuracy.csv](data/figure6_accuracy.csv) |
+| Figure 6 | Effect of diffraction, pointing errors and turbulence on the fixed modes | [figure6.py](scripts/figure6.py) | [figure6_impairments.csv](data/figure6_impairments.csv) |
+| Figure 7 | Numerical accuracy | [figure7.py](scripts/figure7.py) | [figure7_accuracy.csv](data/figure7_accuracy.csv) |
 | Numbers in Section 5 | Values and confidence intervals that support the statements in the text | [section5.py](scripts/section5.py) | [section5_numbers.csv](data/section5_numbers.csv) |
 | Section 5.5 | Spatial modes that are optimized for the channel statistics | [optimize_modes.py](scripts/optimize_modes.py) | [statistical_modes.csv](data/statistical_modes.csv) |
 | Section 8.3 | Numerical optimization of the transformations, flags with more detail | [section8.py](scripts/section8.py) | [section8_numbers.csv](data/section8_numbers.csv) |
 
 The columns of the tables have the following meaning.
 
+- `correct_mode`, `crosstalk` and `loss` are the probabilities that a photon sent in a fixed mode arrives in the correct receive mode, in another of Bob's four receive modes or in none of them. In the table of Figure 6, they are averaged over the four modes.
+- `fidelity` is the stream entanglement fidelity, averaged over the Bell pairs that Bob does not flag, and `non_outage` is the non-outage probability.
 - `rate` and the columns named after a strategy, for example `asm`, contain the aggregate rate in ebits per channel use, where one ebit is the entanglement of one Bell pair.
 - `gain` is the relative difference between the aggregate rate of ASM and the highest rate among the other strategies, and `best_other` is the strategy with this highest rate.
 - `photons` in [figure4_rates.csv](data/figure4_rates.csv) is the mean number of photons at the highest rate. `rate_per_photon` is in ebits per transmitted photon and belongs to `fewest_photons`, the smallest mean number of photons for a rate within 5% of the highest rate.

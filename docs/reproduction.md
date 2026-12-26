@@ -19,16 +19,17 @@ python -m pip install -e ".[notebooks,test]"
 
 ## Commands
 
-Run the commands in the folder of the repository. With uv, put `uv run --no-sync` in front of the commands in the tables. The times were measured on a laptop processor with 16 cores and 13 parallel processes, while other programs were running. The option `--workers` of `simulate.py` and `optimize_modes.py` changes the number of processes. By default, `simulate.py` uses two thirds of the logical processors. Each process needs about 0.3 GB of memory, 0.6 GB for the map and 1.1 GB for the test of its accuracy.
+Run the commands in the folder of the repository. With uv, put `uv run --no-sync` in front of the commands in the tables. The times are approximate values for a laptop processor with 16 cores and 13 parallel processes, while other programs are running. The option `--workers` of `simulate.py` and `optimize_modes.py` changes the number of processes. By default, `simulate.py` uses two thirds of the logical processors. Each process needs about 0.3 GB of memory, 0.6 GB for the map and for Figure 6a, and 1.1 GB for the test of the accuracy of the map.
 
 The files for all Rytov variances of one link are written together when its simulation is complete. Existing files are kept, so that an interrupted simulation continues with the first incomplete link. If you change a parameter of the simulation, delete the old files first.
 
 | Simulation | Used for | Time |
 |---|---|---:|
-| `python scripts/simulate.py turbulence` | Figures 2 to 4 and 5b to 5e, Sections 5 and 8.3 | 4&nbsp;min |
+| `python scripts/simulate.py turbulence` | Figures 2 to 4, 5b to 5e and 6b, Sections 5 and 8.3 | 4&nbsp;min |
 | `python scripts/simulate.py pointing` | Figure 5b | 7&nbsp;min |
 | `python scripts/simulate.py csi-age` | Figure 5c | 14&nbsp;min |
-| `python scripts/simulate.py accuracy` | Figure 6 | 27&nbsp;min |
+| `python scripts/simulate.py impairments` | Figure 6 | 12&nbsp;min |
+| `python scripts/simulate.py accuracy` | Figure 7 | 27&nbsp;min |
 | `python scripts/simulate.py statistical-modes` | Section 5.5 | 5&nbsp;min |
 | `python scripts/simulate.py training` | Optimization of the modes in Section 5.5 | 23&nbsp;min |
 | `python scripts/simulate.py map --points 1,3.5 1,4.5 3,7.5 3,9.5 5,9 5,10` | Section 5.6, six points of Figure 5a | 42&nbsp;min |
@@ -39,7 +40,8 @@ The files for all Rytov variances of one link are written together when its simu
 | `python scripts/figure3.py` | `figure3_fidelity.csv` | 25&nbsp;s |
 | `python scripts/figure4.py` | `figure4_rates.csv`, `figure4_realizations.csv` | 30&nbsp;s |
 | `python scripts/figure5.py` | `figure5b_pointing.csv` to `figure5e_communication.csv` | 2&nbsp;min |
-| `python scripts/figure6.py` | `figure6_accuracy.csv` | 30&nbsp;s |
+| `python scripts/figure6.py` | `figure6_impairments.csv` | 20&nbsp;s |
+| `python scripts/figure7.py` | `figure7_accuracy.csv` | 30&nbsp;s |
 | `python scripts/section5.py` | `section5_numbers.csv` | 30&nbsp;s |
 | `python scripts/section8.py` | `section8_numbers.csv` | 4&nbsp;min |
 
@@ -53,7 +55,7 @@ uv run --no-sync python scripts/draw_figures.py 4
 
 ## Figures
 
-The script [draw_figures.py](../scripts/draw_figures.py) draws Figures 2 to 6 from the tables. The TeX sources are in [figures](../figures), and the PDF and PNG files are written to `artifacts/figures`.
+The script [draw_figures.py](../scripts/draw_figures.py) draws Figures 2 to 7 from the tables. The TeX sources are in [figures](../figures), and the PDF and PNG files are written to `artifacts/figures`.
 
 ```bash
 uv run --no-sync python scripts/draw_figures.py
@@ -69,9 +71,9 @@ On Windows, MiKTeX contains the same packages.
 
 ## Random numbers
 
-A channel realization is identified by its seed. The seeds 201 to 600 are used for Figure 6 and for the optimization of the modes, and the seeds 1 to 200 for all other results. All random numbers of a realization, i.e., the phase screens, the pointing errors, the pilot phases and the crosstalk of the mode devices, follow from its seed. All strategies are therefore compared for the same realizations, and the confidence intervals of the gains use paired samples. With another grid or number of phase screens, as in Figures 5a and 6, the same seeds give other channel realizations.
+A channel realization is identified by its seed. The seeds 201 to 600 are used for Figure 7 and for the optimization of the modes, and the seeds 1 to 200 for all other results. Diffraction alone (Figure 6a) is not random, so that one realization is enough. All random numbers of a realization, i.e., the phase screens, the pointing errors, the pilot phases and the crosstalk of the mode devices, follow from its seed. All strategies are therefore compared for the same realizations, and the confidence intervals of the gains use paired samples. With another grid or number of phase screens, as in Figures 5a and 7, the same seeds give other channel realizations.
 
-Figures 2 to 6 of the paper are drawn from the tables in `data`. The simulation uses single precision for the fields. Other processors or library versions can change the last digits. Between a laptop with Windows and a cluster with Linux, the elements of the channel matrices differed by less than $10^{-6}$.
+Figures 2 to 7 of the paper are drawn from the tables in `data`. The simulation uses single precision for the fields. Other processors or library versions can change the last digits. Between a laptop with Windows and a cluster with Linux, the elements of the channel matrices differed by less than $10^{-6}$.
 
 ## Map of the gain
 

@@ -1,24 +1,40 @@
-% Figure 6: numerical accuracy. accuracy0 and accuracy1: Rytov variance 1.25 and 2.5
+% Figure 6: effect of diffraction (a), pointing errors (b) and turbulence (c) on fixed modes
+% Left axis: probabilities of the three outcomes. Right axis: fidelity of the Bell pairs that Bob does not flag
 \documentclass[10pt,tikz,border=0pt]{standalone}
 \input{style.tex}
+\pgfplotsset{
+  correct/.style={black,mark=*,mark options={solid,fill=white}},
+  crosstalk/.style={cBlue,mark=star,mark size=2pt,line width=1.1pt},
+  loss/.style={cGray,dashed,mark=triangle*,mark size=1.7pt,mark options={solid,fill=white}},
+  fidelity/.style={cOrange,dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt,mark=square*,mark options={solid,fill=white}},
+  panel/.style={paper,width=34mm,height=31mm,ymin=0,ymax=1.05,ytick={0,.2,...,1}},
+  left axis/.style={panel,axis y line*=left,ytick pos=left},
+  right axis/.style={panel,axis x line=none,axis y line*=right,ytick pos=right,grid=none,
+    y axis line style={cOrange},ytick style={cOrange},yticklabel style={cOrange},ylabel style={cOrange,yshift=.6ex},yticklabels={}}}
 \begin{document}
 \begin{tikzpicture}
-\pgfplotsset{acc/.style={only marks,line width=.8pt,/pgfplots/error bars/y dir=both,/pgfplots/error bars/y explicit,
-    /pgfplots/error bars/error bar style={line width=.8pt},/pgfplots/error bars/error mark options={rotate=90,mark size=1.6pt,line width=.8pt}},
-  s0/.style={cBlue,mark options={solid,fill=white,line width=.7pt}},s1/.style={cRed,mark options={solid,fill=cRed,line width=.7pt}}}
-\newcommand{\pt}[4]{\addplot[acc,s#1,mark=#2,mark size=1.9pt,forget plot] table[x expr=\thisrow{x}+#3,y=#4,y error plus=#4plus,y error minus=#4minus]{accuracy#1.dat};}
-\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=14mm},width=50mm,height=36mm,xmin=.5,xmax=5.5,xtick={1,...,5},
-  xticklabels={{Finer\\grid},{Wider\\grid},{More\\screens},{$L_0=$\\5\,m},{$L_0=$\\80\,m}},x tick label style={align=center,font=\footnotesize},xmajorgrids=false,
-  extra y ticks={0},extra y tick labels={},extra y tick style={major grid style={black!60,thin}},ylabel style={yshift=-1ex},
-  legend style={at={(.985,.975)},anchor=north east}]
-\nextgroupplot[title={\textbf{(a)}},ymin=-5,ymax=10,ytick={-5,0,5,10},ylabel={$\delta\mathcal R$ (\%)}]
-\pt{0}{*}{-.14}{rate}\pt{1}{*}{.14}{rate}
-\addlegendimage{only marks,s0,mark=*,mark size=1.9pt}\addlegendentry{$\sigma_R^2=1.25$}
-\addlegendimage{only marks,s1,mark=*,mark size=1.9pt}\addlegendentry{$\sigma_R^2=2.5$}
-\nextgroupplot[title={\textbf{(b)}},ymin=-5,ymax=10,ytick={-5,0,5,10},ylabel={$\delta G$ (points)}]
-\pt{0}{*}{-.27}{rx}\pt{1}{*}{-.09}{rx}\pt{0}{triangle*}{.09}{tx}\pt{1}{triangle*}{.27}{tx}
-\addlegendimage{only marks,black,mark=*,mark size=1.9pt,mark options={solid,fill=white,line width=.7pt}}\addlegendentry{Gain over Rx combining}
-\addlegendimage{only marks,black,mark=triangle*,mark size=1.9pt,mark options={solid,fill=white,line width=.7pt}}\addlegendentry{Gain over Tx precoding}
+\newcommand{\curve}[3]{\band{#1}{#2}{#3}\addplot[#2,forget plot] table[x=x,y=#2]{#1};}
+\newcommand{\probabilities}[1]{\curve{#1}{loss}{cGray}\curve{#1}{crosstalk}{cBlue}\curve{#1}{correct}{black}}
+% Default value of the parameter
+\newcommand{\setting}[1]{\draw[black!65,densely dotted,line width=.7pt] (axis cs:#1,0) -- (axis cs:#1,1.05);}
+\begin{groupplot}[left axis,group style={group size=3 by 1,horizontal sep=4.5mm,yticklabels at=edge left},ylabel style={yshift=-1ex}]
+\nextgroupplot[title={\textbf{(a)}},xmin=.85,xmax=5.15,xtick={1,...,5},xlabel={Link length $z$ (km)},ylabel={Probability},
+  legend to name=leg,legend columns=4,legend style={column sep=3pt,/tikz/every even column/.append style={column sep=7pt}}]
+\setting{3}
+\probabilities{a.dat}
+\addlegendimage{correct}\addlegendentry{Correct mode}
+\addlegendimage{crosstalk}\addlegendentry{Crosstalk}
+\addlegendimage{loss}\addlegendentry{Loss}
+\addlegendimage{fidelity}\addlegendentry{\textcolor{cOrange}{Fidelity}}
+\nextgroupplot[title={\textbf{(b)}},xmin=-.35,xmax=10.35,xtick={0,2,...,10},xlabel={Pointing error $\sigma_{\mathrm p}$ (\textmu rad)}]
+\setting{3.5}
+\probabilities{b.dat}
+\nextgroupplot[title={\textbf{(c)}},xmin=-.08,xmax=2.58,xtick={0,.5,...,2.5},xlabel={Rytov variance $\sigma_R^2$}]
+\probabilities{c.dat}
 \end{groupplot}
+\begin{axis}[right axis,at={(group c1r1.south west)},anchor=south west,xmin=.85,xmax=5.15]\curve{a.dat}{fidelity}{cOrange}\end{axis}
+\begin{axis}[right axis,at={(group c2r1.south west)},anchor=south west,xmin=-.35,xmax=10.35]\curve{b.dat}{fidelity}{cOrange}\end{axis}
+\begin{axis}[right axis,at={(group c3r1.south west)},anchor=south west,xmin=-.08,xmax=2.58,yticklabels={0,0.2,0.4,0.6,0.8,1},ylabel={Fidelity $F_k$}]\curve{c.dat}{fidelity}{cOrange}\end{axis}
+\node[anchor=south] at ($(group c1r1.north west)!.5!(group c3r1.north east)+(0,4.5mm)$) {\pgfplotslegendfromname{leg}};
 \end{tikzpicture}
 \end{document}

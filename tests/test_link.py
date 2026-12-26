@@ -67,6 +67,16 @@ def test_probabilities_of_figure_2(realizations, rytov):
         assert_allclose(1 - power[index].sum(axis=0), column(chosen, "loss"), atol=1e-4)
 
 
+def test_diffraction_alone_in_figure_6():
+    """Without pointing errors and turbulence, nothing is random and one seed is enough."""
+    link = FreeSpaceLink(Parameters(pointing_rad=0.0))
+    power = abs(link.realization(7, 0.0)[0][PHOTONS]) ** 2
+    rows = read_table(DATA / "figure6_impairments.csv")
+    (row,) = select(rows, impairment="turbulence", rytov_variance=0)
+    assert_allclose(np.trace(power) / 4, row["correct_mode"], atol=1e-4)
+    assert_allclose(1 - power.sum() / 4, row["loss"], atol=1e-4)
+
+
 @pytest.mark.parametrize("rytov", [0.0, 2.5])
 def test_rates_of_figure_4(realizations, rytov):
     """The rates of three realizations from a new simulation agree with the stored table."""

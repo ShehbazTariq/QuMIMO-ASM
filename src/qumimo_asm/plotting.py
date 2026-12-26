@@ -97,8 +97,9 @@ class Figures:
 
 
 def paper_data(data: Path, number: int) -> dict[str, dict]:
-    """Data files of Figure 2, 3, 4, 5 or 6 from the tables in data/."""
-    return {2: _figure2, 3: _figure3, 4: _figure4, 5: _figure5, 6: _figure6}[number](Path(data))
+    """Data files of one of Figures 2 to 7 from the tables in data/."""
+    figures = _figure2, _figure3, _figure4, _figure5, _figure6, _figure7
+    return dict(enumerate(figures, start=2))[number](Path(data))
 
 
 def _with_interval(rows, name, prefix, low=None, high=None):
@@ -214,7 +215,22 @@ def _figure5(data):
 
 
 def _figure6(data):
-    rows = read_table(data / "figure6_accuracy.csv")
+    rows = read_table(data / "figure6_impairments.csv")
+    files = {}
+    for panel, impairment, name in (
+        ("a", "diffraction", "link_length_km"),
+        ("b", "pointing error", "pointing_error_urad"),
+        ("c", "turbulence", "rytov_variance"),
+    ):
+        chosen = select(rows, impairment=impairment)
+        files[panel] = {"x": column(chosen, name)}
+        for quantity in ("correct_mode", "crosstalk", "loss", "fidelity"):
+            files[panel] |= _with_interval(chosen, quantity, quantity.split("_")[0])
+    return files
+
+
+def _figure7(data):
+    rows = read_table(data / "figure7_accuracy.csv")
     files = {}
     for index, rytov in enumerate((1.25, 2.5)):
         chosen = select(rows, rytov_variance=rytov)[1:]

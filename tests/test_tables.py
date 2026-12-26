@@ -103,7 +103,7 @@ def test_realizations_agree_with_the_means():
             assert_allclose(mean_interval(column(rows, strategy)), stored, atol=2e-5)
 
 
-@pytest.mark.parametrize("figure", range(2, 7))
+@pytest.mark.parametrize("figure", range(2, 8))
 def test_data_of_the_figures_are_finite(figure):
     for columns in paper_data(DATA, figure).values():
         lengths = {len(values) for values in columns.values()}
@@ -125,6 +125,37 @@ def test_limits_of_asm_in_figure_5():
     assert 5 < max(row["gain"] for row in one_way) < 10
 
 
+def test_impairments_in_figure_6():
+    """Section 8.1: diffraction, pointing errors and turbulence, one at a time."""
+    rows = read_table(DATA / "figure6_impairments.csv")
+    outcomes = ("correct_mode", "crosstalk", "loss")
+    assert_allclose(sum(column(rows, name) for name in outcomes), 1, atol=2e-5)
+    diffraction = select(rows, impairment="diffraction")
+    assert_allclose(column(diffraction, "link_length_km"), np.arange(1, 5.1, 0.5))
+    assert np.all(np.diff(column(diffraction, "loss")) > 0)
+    assert column(diffraction, "loss").max() > 0.5
+    assert column(diffraction, "crosstalk").max() < 0.04
+    assert column(diffraction, "fidelity").min() > 0.98
+    # The fidelity decreases with the fraction of the arriving photons that are in a wrong mode.
+    for impairment, points in (("pointing error", 12), ("turbulence", 11)):
+        chosen = select(rows, impairment=impairment)
+        assert len(chosen) == points
+        wrong = column(chosen, "crosstalk") / (1 - column(chosen, "loss"))
+        assert np.all(np.diff(wrong) > 0)
+        assert np.all(np.diff(column(chosen, "fidelity")) < 0)
+    # All panels contain the link of 3 km without pointing errors and turbulence.
+    same = select(rows, link_length_km=3, pointing_error_urad=0, rytov_variance=0)
+    assert len(same) == 3
+    for name in (*outcomes, "fidelity"):
+        assert np.ptp(column(same, name)) < 2e-3
+    # The point with the pointing error of the paper agrees with Figures 2a and 3a.
+    (default,) = select(rows, pointing_error_urad=3.5)
+    fixed = select(read_table(DATA / "figure2ab_fixed_modes.csv"), rytov_variance=0)
+    for name in outcomes:
+        assert_allclose(default[name], column(fixed, name).mean(), atol=1e-5)
+    assert default["fidelity"] == rates("figure3_fidelity.csv")["fixed", 0.0]["fidelity"]
+
+
 def test_more_receive_modes_move_the_limit_of_asm():
     """Section 5.6: six points near the dotted line in Figure 5a or above it."""
     rows = select(read_table(DATA / "section5_numbers.csv"), section=5.6)
@@ -142,7 +173,7 @@ def test_more_receive_modes_move_the_limit_of_asm():
 @pytest.mark.parametrize(
     "name, columns, rate, gain",
     [
-        ("figure6_accuracy", ("gain_over_rx_change", "gain_over_tx_change"), 2, 2),
+        ("figure7_accuracy", ("gain_over_rx_change", "gain_over_tx_change"), 2, 2),
         ("figure5a_accuracy", ("gain_change",), 4.05, 5),
     ],
 )

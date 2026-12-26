@@ -1,4 +1,4 @@
-"""Draw Figures 2 to 6 of the paper from the tables in data/.
+"""Draw Figures 2 to 7 of the paper from the tables in data/.
 
     python scripts/draw_figures.py        # all figures
     python scripts/draw_figures.py 3 4
@@ -14,11 +14,11 @@ from qumimo_asm.plotting import Figures, paper_data
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    numbers = [[], *range(2, 7)]
-    text = "2 to 6 (default: all)"
+    numbers = [[], *range(2, 8)]
+    text = "2 to 7 (default: all)"
     parser.add_argument(
         "figures", nargs="*", type=int, choices=numbers, metavar="number", help=text
     )
-    for number in parser.parse_args().figures or range(2, 7):
+    for number in parser.parse_args().figures or range(2, 8):
         folder = Figures(ROOT).draw(f"figure{number}", paper_data(DATA, number))
         print((folder / "figure.pdf").relative_to(ROOT))

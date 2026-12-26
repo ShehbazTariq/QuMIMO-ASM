@@ -1,6 +1,6 @@
 """Simulate the channel matrices of the paper from their seeds and store them in artifacts/channels.
 
-    python scripts/simulate.py turbulence pointing csi-age accuracy statistical-modes
+    python scripts/simulate.py turbulence pointing csi-age impairments accuracy
     python scripts/simulate.py map --points 1,2.5 3,9.5 5,10
 
 The files for all Rytov variances of one link are written together when its
@@ -19,6 +19,8 @@ from common import (
     ALL_LIGHT,
     CHECK_SEEDS,
     CHECKS,
+    DIFFRACTION_LENGTHS_KM,
+    IMPAIRMENT_POINTING_URAD,
     MAP_CHECK_POINTS,
     MAP_CHECKS,
     MAP_LENGTHS_KM,
@@ -28,18 +30,21 @@ from common import (
     age_name,
     check_name,
     default_workers,
+    diffraction_name,
     map_name,
     map_setting,
+    parallel,
     pointing_name,
     run,
 )
 
 from qumimo_asm.ensemble import Setting
+from qumimo_asm.link import MAP_GRID, MAP_SCREENS
 from qumimo_asm.parameters import RYTOV_SWEEP, Parameters
 
 
 def turbulence(workers):
-    """Figures 2 to 4 and 5b to 5e, and Sections 5 and 8.3."""
+    """Figures 2 to 4, 5b to 5e and 6b, and Sections 5 and 8.3."""
     run("turbulence", Setting(0.0, receive_modes=ALL_LIGHT), RYTOV_SWEEP, workers=workers)
 
 
@@ -60,8 +65,25 @@ def csi_age(workers):
             run(age_name(ms, True), Setting(0.0, constant), STRENGTHS[1:], workers=workers)
 
 
+def diffraction(length):
+    """Diffraction alone. Since nothing is random, one seed is enough."""
+    parameters = Parameters(length_m=1000 * length, pointing_rad=0.0)
+    setting = Setting(0.0, parameters, MAP_GRID, MAP_SCREENS)
+    run(diffraction_name(length), setting, (0.0,), seeds=(1,))
+
+
+def impairments(workers):
+    """Figure 6: diffraction, pointing errors and turbulence, one at a time."""
+    parallel(diffraction, DIFFRACTION_LENGTHS_KM, workers)
+    for urad in IMPAIRMENT_POINTING_URAD:
+        parameters = Parameters(pointing_rad=urad * 1e-6)
+        run(pointing_name(urad), Setting(0.0, parameters), (0.0,), workers=workers)
+    without_errors = Setting(0.0, Parameters(pointing_rad=0.0))
+    run(pointing_name(0.0), without_errors, RYTOV_SWEEP, workers=workers)
+
+
 def accuracy(workers):
-    """Figure 6."""
+    """Figure 7."""
     for name, setting in CHECKS.items():
         run(check_name(name), setting, STRENGTHS[1:], CHECK_SEEDS, workers)
 
@@ -106,6 +128,7 @@ SETS = {
     "turbulence": turbulence,
     "pointing": pointing,
     "csi-age": csi_age,
+    "impairments": impairments,
     "accuracy": accuracy,
     "statistical-modes": statistical_modes,
     "training": training,
