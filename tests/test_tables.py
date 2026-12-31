@@ -10,6 +10,7 @@ import pytest
 from numpy.testing import assert_allclose
 
 from qumimo_asm.intervals import mean_interval
+from qumimo_asm.parameters import RYTOV_SWEEP
 from qumimo_asm.plotting import gain_map, paper_data
 from qumimo_asm.strategies import STRATEGIES
 from qumimo_asm.tables import column, read_table, select, write_table
@@ -24,7 +25,7 @@ def rates(name):
 
 
 def test_aggregate_rates_of_figure_4():
-    table = rates("figure4_rates.csv")
+    table = rates("figure4a_rates.csv")
     paper = {
         "asm": (2.011, 1.469, 1.103),
         "tx": (1.842, 1.231, 0.863),
@@ -40,7 +41,7 @@ def test_aggregate_rates_of_figure_4():
 
 
 def test_fidelity_of_figure_3():
-    table = rates("figure3_fidelity.csv")
+    table = rates("figure3ab_fidelity.csv")
     fidelity = [table["asm", rytov]["fidelity"] for rytov in STRENGTHS]
     non_outage = [table["asm", rytov]["non_outage"] for rytov in STRENGTHS]
     assert_allclose(fidelity, (0.985, 0.980, 0.974), atol=0.001)
@@ -48,6 +49,43 @@ def test_fidelity_of_figure_3():
     # Requirement of 0.9: met on average with adapted modes only
     for (strategy, _), row in table.items():
         assert (row["fidelity"] > 0.9) == (strategy in ("asm", "tx", "rx"))
+
+
+def test_entanglement_fidelity_of_figure_3():
+    """Section 5.2: only the general maps outperform ASM, and they are close to the upper bound."""
+    means = rates("figure3c_entanglement_fidelity.csv")
+    table = read_table(DATA / "figure3c_general_maps.csv")
+    assert len(table) == 200 * len(RYTOV_SWEEP)
+    for rytov in RYTOV_SWEEP:
+        rows = select(table, rytov_variance=rytov)
+        assert_allclose(column(rows, "seed"), np.arange(1, 201))
+        fidelity, upper = column(rows, "fidelity"), column(rows, "upper_bound")
+        # ASM with perfect CSI in the same channel realizations
+        asm = np.prod([(1 + 3 * column(rows, name)) / 4 for name in ("tau_1", "tau_2")], axis=0)
+        assert np.all(asm < fidelity) and np.all(fidelity < upper)
+        for name, values in (("asm", asm), ("general", fidelity), ("upper_bound", upper)):
+            stored = [means[name, rytov][x] for x in ("entanglement_fidelity", "low", "high")]
+            assert_allclose(mean_interval(values), stored, atol=2e-5)
+        assert 0.17 < np.mean(fidelity - asm) < 0.2
+        assert np.mean(upper - fidelity) < 0.01
+        assert_allclose(column(rows, "fidelity_one_lost").mean(), 0.7, atol=0.035)
+        for name in ("rx", "tx", "fixed", "code"):
+            assert means[name, rytov]["entanglement_fidelity"] < asm.mean()
+
+
+def test_photon_budgets_of_figure_4():
+    """The rate never decreases with the budget and reaches the highest rate in Figure 4a."""
+    table = read_table(DATA / "figure4b_photon_budget.csv")
+    highest = rates("figure4a_rates.csv")
+    for strategy in STRATEGIES:
+        rows = select(table, strategy=strategy)
+        budget, rate = column(rows, "photon_budget"), column(rows, "rate")
+        assert_allclose(budget, np.arange(81) / 20)
+        assert rate[0] == 0
+        assert np.all(np.diff(rate) >= 0) and np.all(np.diff(rate, 2) < 2e-5)
+        assert_allclose(rate[-1], highest[strategy, 2.5]["rate"], atol=2e-5)
+        assert np.all(column(rows, "rate_low") <= rate)
+        assert np.all(rate <= column(rows, "rate_high"))
 
 
 def number(quantity, rytov):
@@ -63,16 +101,31 @@ def test_numbers_of_section_5():
         "Fixed modes: photon in a wrong mode": (23, None, 17),
         "Crosstalk that ASM removes": (89, 90, 91),
         "Gain of ASM over Tx precoding": (9, 19, 28),
-        "ASM with four photons in every channel use": (0, -1, -2),
-        "Selection of the modes: increase": (29, None, 64),
+        "ASM with four photons in every channel use: change of the rate": (0, -1, -2),
         "All light: gain of ASM over Rx combining": (8, 11, 13),
         "Modes optimized for the statistics: gain": (10, 17, 24),
-        "Four symmetric photons in the single beam relative": (8, 21, 33),
+        "Four symmetric photons in the single beam: rate increase": (8, 21, 33),
     }
     for quantity, expected in values.items():
         for rytov, value in zip(STRENGTHS, expected, strict=True):
             if value is not None:
                 assert abs(number(quantity, rytov) - value) < 1.5, (quantity, rytov)
+
+
+def test_photon_efficiency_in_section_5():
+    """Section 5.3: values in strong turbulence."""
+    values = {
+        "Photon budget of two photons: rate of ASM": 0.98,
+        "Photon budget of two photons: rate of Tx precoding": 0.85,
+        "Photon budget of two photons: rate of SISO": 0.74,
+        "Photon budget of three photons: rate of ASM": 1.10,
+        "Photon budget of three photons: rate per photon of ASM": 0.37,
+        "ASM with four photons in every channel use: aggregate rate": 1.08,
+        "ASM with four photons in every channel use: rate per photon": 0.27,
+    }
+    for quantity, value in values.items():
+        assert_allclose(number(quantity, 2.5), value, atol=0.005, err_msg=quantity)
+    assert_allclose(number("Photon budget above which ASM", 2.5), 1.2, atol=0.05)
 
 
 def test_map_is_complete():
@@ -92,8 +145,8 @@ def test_map_is_complete():
 
 
 def test_realizations_agree_with_the_means():
-    realizations = read_table(DATA / "figure4_realizations.csv")
-    means = rates("figure4_rates.csv")
+    realizations = read_table(DATA / "figure4a_realizations.csv")
+    means = rates("figure4a_rates.csv")
     for rytov in STRENGTHS:
         rows = select(realizations, rytov_variance=rytov)
         assert_allclose(column(rows, "seed"), np.arange(1, 201))
@@ -112,7 +165,7 @@ def test_data_of_the_figures_are_finite(figure):
 
 
 def test_limits_of_asm_in_figure_5():
-    """Section 5.6: age of the CSI, loss of the mode devices and one-way communication."""
+    """Section 5.4: age of the CSI, loss of the mode devices and one-way communication."""
     age = read_table(DATA / "figure5c_csi_age.csv")
     loss = read_table(DATA / "figure5d_device_loss.csv")
     for rytov, limit in ((1.25, 0.45), (2.5, 0.34)):
@@ -121,7 +174,7 @@ def test_limits_of_asm_in_figure_5():
         for row in select(age, rytov_variance=rytov, pointing_drift="constant"):
             assert row["gain"] > 10
     assert max(row["gain"] for row in loss if row["device_loss_db"] == 1) < 0
-    one_way = select(read_table(DATA / "figure5e_communication.csv"), communication="one-way")
+    one_way = select(read_table(DATA / "figure5b_communication.csv"), communication="one-way")
     assert 5 < max(row["gain"] for row in one_way) < 10
 
 
@@ -153,12 +206,12 @@ def test_impairments_in_figure_6():
     fixed = select(read_table(DATA / "figure2ab_fixed_modes.csv"), rytov_variance=0)
     for name in outcomes:
         assert_allclose(default[name], column(fixed, name).mean(), atol=1e-5)
-    assert default["fidelity"] == rates("figure3_fidelity.csv")["fixed", 0.0]["fidelity"]
+    assert default["fidelity"] == rates("figure3ab_fidelity.csv")["fixed", 0.0]["fidelity"]
 
 
 def test_more_receive_modes_move_the_limit_of_asm():
-    """Section 5.6: six points near the dotted line in Figure 5a or above it."""
-    rows = select(read_table(DATA / "section5_numbers.csv"), section=5.6)
+    """Section 5.4: six points near the dotted line in Figure 5a or above it."""
+    rows = select(read_table(DATA / "section5_numbers.csv"), section=5.4)
     values = {(row["quantity"], row["rytov_variance"]): row["value"] for row in rows}
     for length, *strengths in ((1, 3.5, 4.5), (3, 7.5, 9.5), (5, 9, 10)):
         for rytov in strengths:

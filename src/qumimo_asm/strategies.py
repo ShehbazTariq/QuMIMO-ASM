@@ -6,6 +6,9 @@ end-to-end channel matrices, which contain the transformations at both stations.
 Output mode k then belongs to photon k. A single photon is accepted in each of
 Bob's modes, so that its matrix has one element, the square root of its
 transmissivity.
+
+The general CPTP maps in the last row of the table are optimized in
+qumimo_asm.general_maps.
 """
 
 from dataclasses import dataclass
@@ -23,7 +26,12 @@ from qumimo_asm.codes import (
 )
 from qumimo_asm.intervals import relative_gain
 from qumimo_asm.link import CSI_RX, CSI_TX, PHOTONS
-from qumimo_asm.measures import one_way_rate, stream_statistics, two_way_rate
+from qumimo_asm.measures import (
+    entanglement_fidelity,
+    one_way_rate,
+    pair_statistics,
+    two_way_rate,
+)
 from qumimo_asm.parameters import Parameters
 from qumimo_asm.photons import dagger, pair_probabilities
 
@@ -36,6 +44,7 @@ NAMES = {
     "tx": "Tx precoding",
     "rx": "Rx combining",
     "asm": "ASM",
+    "general": "General CPTP maps",
 }
 OTHER_STRATEGIES = STRATEGIES[:-1]
 
@@ -290,24 +299,29 @@ def highest_rate(options: list[Performance]) -> Performance:
     return best
 
 
-def fewest_photons(rates, photons, tolerance: float = 0.05) -> tuple[float, float]:
-    """Mean rate and smallest mean number of photons for a rate within 5% of the maximum.
+def rate_for_budget(rates, photons, budgets) -> np.ndarray:
+    """Highest mean rate for each photon budget.
 
-    rates and photons contain the mean values of all settings of one strategy.
-    The stations can alternate between two settings.
+    A photon budget is an upper limit on the mean number of photons per channel
+    use. rates and photons contain the mean values of all settings of one
+    strategy. The stations can alternate between two settings, or between a
+    setting and channel uses without photons, independently of the channel
+    realization. The result is therefore the upper concave envelope of the
+    settings and of the point without photons.
     """
-    rates, photons = np.asarray(rates), np.asarray(photons)
-    target = (1 - tolerance) * rates.max()
-    sufficient = rates >= target
-    best = np.flatnonzero(sufficient)[photons[sufficient].argmin()]
-    result = float(rates[best]), float(photons[best])
-    low, high = np.nonzero(~sufficient[:, None] & sufficient & (photons[:, None] < photons))
-    if len(low):
-        share = (target - rates[low]) / (rates[high] - rates[low])
-        mixture = (1 - share) * photons[low] + share * photons[high]
-        if mixture.min() < result[1]:
-            result = float(target), float(mixture.min())
-    return result
+    rates, photons = np.asarray(rates, dtype=float), np.asarray(photons, dtype=float)
+    x, y = [0.0], [0.0]
+    for index in np.lexsort((-rates, photons)):
+        if rates[index] <= y[-1] + 1e-12:
+            continue  # more photons without a higher rate
+        while len(x) > 1 and (rates[index] - y[-1]) * (x[-1] - x[-2]) >= (y[-1] - y[-2]) * (
+            photons[index] - x[-1]
+        ):
+            x.pop()
+            y.pop()
+        x.append(photons[index])
+        y.append(rates[index])
+    return np.interp(budgets, x, y)
 
 
 def gain(performance: dict[str, Performance]) -> tuple[str, tuple[float, float, float]]:
@@ -386,7 +400,7 @@ class Comparison:
     def all(self, strategies=STRATEGIES) -> dict[str, Performance]:
         return {strategy: self.performance(strategy) for strategy in strategies}
 
-    def streams(self, strategy: str, photons: int = 4) -> tuple[np.ndarray, np.ndarray]:
+    def delivered_pairs(self, strategy: str, photons: int = 4) -> tuple[np.ndarray, np.ndarray]:
         """Bell pairs that a strategy delivers with a fixed number of photons.
 
         Returns, for each realization and each pair, the probability that Bob
@@ -401,4 +415,22 @@ class Comparison:
             matrices = self.matrices[:, PHOTONS, :photons, :photons]
         else:
             matrices = self.adaptive.transmission(strategy, photons).matrices[0]
-        return stream_statistics(pair_probabilities(matrices))
+        return pair_statistics(pair_probabilities(matrices))
+
+    def entanglement_fidelity(self, strategy: str) -> np.ndarray:
+        """Entanglement fidelity F_e of two Bell pairs for each realization.
+
+        The [[4,2,2]] code sends four photons, and the other strategies send one
+        photon per pair. The fixed modes are the two LG modes with the highest
+        mean fidelity. The strategies with CSI use the modes with the highest
+        predicted rate.
+        """
+        channel = self.matrices[:, PHOTONS, :4]
+        if strategy == "code":
+            return entanglement_fidelity({(0, 1): logical_probabilities(channel)})
+        if strategy == "fixed":
+            options = [channel[:, modes[:, None], modes] for modes in MODE_SETS[2]]
+            values = [entanglement_fidelity(pair_probabilities(h)) for h in options]
+            return max(values, key=np.mean)
+        matrices = self.adaptive.transmission(strategy, 2).matrices
+        return entanglement_fidelity(pair_probabilities(matrices)).mean(axis=0)

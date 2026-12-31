@@ -1,4 +1,4 @@
-"""Transmit and receive modes that are optimized for the channel statistics (Section 5.5).
+"""Transmit and receive modes that are optimized for the channel statistics (Section 5.3).
 
 data/statistical_modes.csv contains four transmit and four receive modes for Tx
 precoding, Rx combining and ASM, as superpositions of the first 28 LG modes of each
@@ -9,7 +9,7 @@ The script optimize_modes.py describes the optimization.
 import numpy as np
 from common import read_table
 
-from qumimo_asm.link import PHOTONS, gram_schmidt
+from qumimo_asm.link import gram_schmidt
 
 COLUMNS = [f"{part}_{mode}" for mode in range(1, 5) for part in ("re", "im")]
 
@@ -34,8 +34,3 @@ def receive(matrices: np.ndarray, strategy: str, rytov: float) -> np.ndarray:
     """Channel matrices for Bob's four optimized modes instead of his LG modes."""
     modes = load_modes(strategy, rytov)[1]
     return modes.conj().T @ matrices[..., : len(modes), :]
-
-
-def photons_in_modes(matrices: np.ndarray) -> float:
-    """Mean number of photons in Bob's modes if Alice sends one photon in each transmit mode."""
-    return float(np.sum(abs(matrices[:, PHOTONS]) ** 2, axis=(1, 2)).mean())

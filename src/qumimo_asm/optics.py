@@ -104,7 +104,7 @@ class Aperture:
 def _cell_power(fx, fy, spacing, outer_m, inner_m):
     """Phase variance in rad^2 of square spectral cells for a Fried parameter of 1 m.
 
-    The modified von Karman spectrum times f^2, i.e. the variance of the phase
+    The modified von Karman spectrum times f^2, i.e., the variance of the phase
     gradient, is integrated over each cell and divided by f^2 at its center.
     This reproduces the structure function for distances below the period.
     """

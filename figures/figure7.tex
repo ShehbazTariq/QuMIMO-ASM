@@ -7,7 +7,7 @@
     /pgfplots/error bars/error bar style={line width=.8pt},/pgfplots/error bars/error mark options={rotate=90,mark size=1.6pt,line width=.8pt}},
   s0/.style={cBlue,mark options={solid,fill=white,line width=.7pt}},s1/.style={cRed,mark options={solid,fill=cRed,line width=.7pt}}}
 \newcommand{\pt}[4]{\addplot[acc,s#1,mark=#2,mark size=1.9pt,forget plot] table[x expr=\thisrow{x}+#3,y=#4,y error plus=#4plus,y error minus=#4minus]{accuracy#1.dat};}
-\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=14mm},width=50mm,height=36mm,xmin=.5,xmax=5.5,xtick={1,...,5},
+\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=20mm},standard panel,xmin=.5,xmax=5.5,xtick={1,...,5},
   xticklabels={{Finer\\grid},{Wider\\grid},{More\\screens},{$L_0=$\\5\,m},{$L_0=$\\80\,m}},x tick label style={align=center,font=\footnotesize},xmajorgrids=false,
   extra y ticks={0},extra y tick labels={},extra y tick style={major grid style={black!60,thin}},ylabel style={yshift=-1ex},
   legend style={at={(.985,.975)},anchor=north east}]
@@ -20,5 +20,6 @@
 \addlegendimage{only marks,black,mark=*,mark size=1.9pt,mark options={solid,fill=white,line width=.7pt}}\addlegendentry{Gain over Rx combining}
 \addlegendimage{only marks,black,mark=triangle*,mark size=1.9pt,mark options={solid,fill=white,line width=.7pt}}\addlegendentry{Gain over Tx precoding}
 \end{groupplot}
+\FinishPlotCanvas
 \end{tikzpicture}
 \end{document}

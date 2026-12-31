@@ -6,9 +6,9 @@
 One impairment is varied at a time, and Alice sends one photon in each of the four LG
 modes. Table: data/figure6_impairments.csv with the probabilities that a photon arrives
 in the correct receive mode, in another of the four receive modes (crosstalk) or in
-none of them (loss), averaged over the modes, and with the fidelity of the Bell pairs
-that Bob does not flag. Diffraction alone is not random, so that its intervals have
-zero width.
+none of them (loss), averaged over the modes, and with the mean Bell-state fidelity of
+the pairs that Bob does not flag. Diffraction alone is not random, so that its intervals
+have zero width.
 """
 
 from common import (
@@ -24,7 +24,7 @@ from figure3 import delivered
 
 from qumimo_asm.intervals import bootstrap
 from qumimo_asm.link import PHOTONS
-from qumimo_asm.measures import stream_statistics
+from qumimo_asm.measures import pair_statistics
 from qumimo_asm.parameters import RYTOV_SWEEP, Parameters
 from qumimo_asm.photons import pair_probabilities
 
@@ -38,7 +38,7 @@ def evaluate(name, rytov):
     values = []
     for outcome in fixed_modes(h).mean(axis=1).T:
         values += bootstrap(lambda x: x, outcome)
-    fidelity = delivered(*stream_statistics(pair_probabilities(h)))[:3]
+    fidelity = delivered(*pair_statistics(pair_probabilities(h)))[:3]
     return [*values, *fidelity]
 
 

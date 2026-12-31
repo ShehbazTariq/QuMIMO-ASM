@@ -1,4 +1,4 @@
-"""Rates, fidelity, non-outage probability and confidence intervals."""
+"""Rates, fidelities, non-outage probability and statistical uncertainty."""
 
 import numpy as np
 from numpy.testing import assert_allclose
@@ -15,11 +15,12 @@ from qumimo_asm.codes import (
 )
 from qumimo_asm.intervals import bootstrap, mean_interval, relative_gain
 from qumimo_asm.measures import (
+    bell_state_fidelity,
+    entanglement_fidelity,
     mean_fidelity,
     non_outage,
     one_way_rate,
-    stream_fidelity,
-    stream_statistics,
+    pair_statistics,
     two_way_rate,
     weighted_entropy,
 )
@@ -43,14 +44,24 @@ def test_matched_modes_give_the_highest_rate():
     assert two_way_rate(pair_probabilities(u @ MATCHED @ v)).max() < TAU.sum()
 
 
-def test_stream_fidelity_and_non_outage_probability():
-    kept, correct = stream_statistics(pair_probabilities(MATCHED))
+def test_entanglement_fidelity_includes_the_loss():
+    """Matched modes: product of tau_k + (1 - tau_k) / 4."""
+    assert_allclose(
+        entanglement_fidelity(pair_probabilities(MATCHED)), np.prod(TAU + (1 - TAU) / 4)
+    )
+    # If two photons exchange their modes, no pair is flagged, but both have a fidelity of 1/4.
+    exchange = np.eye(2)[::-1]
+    assert_allclose(entanglement_fidelity(pair_probabilities(exchange)), 1 / 4)
+
+
+def test_bell_state_fidelity_and_non_outage_probability():
+    kept, correct = pair_statistics(pair_probabilities(MATCHED))
     assert_allclose(kept, TAU)
-    assert_allclose(stream_fidelity(kept, correct), 1)
+    assert_allclose(bell_state_fidelity(kept, correct), 1)
     # Crosstalk of 20% between two modes without loss
     c, s = np.sqrt(0.8), np.sqrt(0.2)
-    kept, correct = stream_statistics(pair_probabilities(np.array([[c, s], [-s, c]])))
-    fidelity = stream_fidelity(kept, correct)
+    kept, correct = pair_statistics(pair_probabilities(np.array([[c, s], [-s, c]])))
+    fidelity = bell_state_fidelity(kept, correct)
     assert 0.8 < fidelity[0] < 1
     assert_allclose(mean_fidelity(kept, correct), fidelity[0])
     assert non_outage(np.ones((2, 2)), np.array([[0.95, 0.85], [0.9, 0.2]])) == 0.5
@@ -94,7 +105,7 @@ def test_symmetric_states_tolerate_crosstalk():
     assert_allclose(symmetric_one_way_rate(symmetric_arrivals(h)), np.log2(3 / 2))
 
 
-def test_confidence_intervals():
+def test_statistical_uncertainty():
     rng = np.random.default_rng(1)
     values = rng.normal(2, 1, 400)
     center, low, high = mean_interval(values)

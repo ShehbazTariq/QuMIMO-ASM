@@ -1,14 +1,17 @@
-"""Transmission strategies with exact and with imperfect CSI."""
+"""Transmission strategies with perfect and with imperfect CSI."""
 
 from dataclasses import replace
+from itertools import combinations
 
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 from scipy.stats import unitary_group
 
+from qumimo_asm.link import PHOTONS
+from qumimo_asm.measures import entanglement_fidelity
 from qumimo_asm.parameters import Parameters
-from qumimo_asm.photons import dagger
+from qumimo_asm.photons import dagger, pair_probabilities
 from qumimo_asm.strategies import (
     AdaptiveLink,
     Comparison,
@@ -16,9 +19,9 @@ from qumimo_asm.strategies import (
     Performance,
     closest_isometry,
     complete,
-    fewest_photons,
     gain,
     highest_rate,
+    rate_for_budget,
     select_photons,
 )
 
@@ -36,7 +39,7 @@ def channels(realizations, equal=False):
     return np.repeat(h[:, None], 3, axis=1), tau, u, v
 
 
-def test_asm_with_exact_csi_uses_the_matched_modes():
+def test_asm_with_perfect_csi_uses_the_matched_modes():
     h, tau, _, _ = channels(6)
     link = AdaptiveLink(h, Devices(range(6), IDEAL, draws=1))
     for n in range(2, 5):
@@ -47,7 +50,7 @@ def test_asm_with_exact_csi_uses_the_matched_modes():
     assert_allclose(link.asm(1).matrices[0, :, 0, 0] ** 2, tau[:, 0])
 
 
-def test_adaptation_at_one_station_with_exact_csi():
+def test_adaptation_at_one_station_with_perfect_csi():
     """End-to-end matrices V Sigma V† for Rx combining and U Sigma U† for Tx precoding."""
     h, tau, u, v = channels(6)
     link = AdaptiveLink(h, Devices(range(6), IDEAL, draws=1))
@@ -63,12 +66,36 @@ def test_one_station_is_sufficient_for_equal_transmissivities():
         assert_allclose(transmission.predicted, tau.sum(axis=1), rtol=1e-6)
 
 
-def test_asm_has_the_highest_rate_with_exact_csi():
+def test_asm_has_the_highest_rate_with_perfect_csi():
     h, tau, _, _ = channels(20)
     performance = Comparison(h, tau[:, 0], Devices(range(20), IDEAL, draws=1)).all()
     assert_allclose(performance["asm"].rate, tau.sum(axis=1), rtol=1e-6)
     for strategy, result in performance.items():
         assert np.all(result.rate <= performance["asm"].rate + 1e-9), strategy
+
+
+def test_asm_has_the_highest_entanglement_fidelity_with_perfect_csi():
+    """Two Bell pairs with one photon each: product of tau_k + (1 - tau_k) / 4 for k = 1, 2."""
+    h, tau, _, _ = channels(20)
+    comparison = Comparison(h, tau[:, 0], Devices(range(20), IDEAL, draws=1))
+    fidelity = comparison.entanglement_fidelity("asm")
+    assert_allclose(fidelity, np.prod((1 + 3 * tau[:, :2]) / 4, axis=1))
+    for strategy in ("tx", "rx", "fixed"):
+        assert np.all(comparison.entanglement_fidelity(strategy) <= fidelity + 1e-9), strategy
+
+
+def test_fixed_modes_with_the_highest_entanglement_fidelity():
+    """Without CSI, the same two LG modes are used in all realizations."""
+    # In these 35 realizations, another set of two modes has a higher mean rate.
+    h, tau, _, _ = channels(35)
+    comparison = Comparison(h, tau[:, 0], Devices(range(35), IDEAL, draws=1))
+    fidelity = comparison.entanglement_fidelity("fixed")
+    means = [
+        entanglement_fidelity(pair_probabilities(h[:, PHOTONS][:, modes][:, :, modes])).mean()
+        for modes in combinations(range(4), 2)
+    ]
+    assert min(means) < max(means)
+    assert_allclose(fidelity.mean(), max(means))
 
 
 def test_device_loss_reduces_every_adaptive_strategy():
@@ -122,11 +149,18 @@ def test_setting_with_the_highest_rate_and_gain():
     assert_allclose((value, low, high), 0, atol=1e-12)
 
 
-def test_fewest_photons_with_two_alternating_settings():
-    rate, photons = fewest_photons([1.0, 2.0], [1.0, 3.0])
-    # 95% of the maximum: 90% of the channel uses with three photons and 10% with one
-    assert_allclose([rate, photons], [1.9, 0.9 * 3 + 0.1])
-    assert fewest_photons([1.96, 2.0], [1.0, 3.0]) == (1.96, 1.0)
+def test_rate_for_a_photon_budget():
+    """The stations can alternate between two settings, or between a setting and no photons."""
+    budgets = [0, 0.5, 1, 2, 3, 4]
+    expected = [0, 0.5, 1, 1.5, 2, 2]
+    assert_allclose(rate_for_budget([1, 2], [1, 3], budgets), expected)
+    # The budget is an upper limit: four photons are not used if they give a lower rate.
+    assert_allclose(rate_for_budget([1, 2, 1.5], [1, 3, 4], budgets), expected)
+    # Alternating between one and three photons is better than two photons in each channel use.
+    assert_allclose(rate_for_budget([1.4, 2, 1], [2, 3, 1], budgets), expected)
+    # One photon in each channel use is worse than three photons in every third channel use.
+    expected = np.minimum(budgets, 3) * 2 / 3
+    assert_allclose(rate_for_budget([0.2, 2], [1, 3], budgets), expected)
 
 
 def test_closest_isometry():

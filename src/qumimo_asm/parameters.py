@@ -10,7 +10,7 @@ import numpy as np
 SPEED_OF_LIGHT = 299_792_458.0
 
 RYTOV_SWEEP = tuple(float(x) for x in np.arange(0, 2.51, 0.25))
-"""Rytov variances of Figures 2 to 4, 5e and 6c."""
+"""Rytov variances of Figures 2c, 3, 4a, 5b and 6c."""
 
 REALIZATIONS = 200
 """Channel realizations per point. Their seeds are 1 to 200."""

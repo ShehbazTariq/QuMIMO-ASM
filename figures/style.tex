@@ -1,17 +1,17 @@
-% Common style of all figures. They have the text width of the paper (372 pt).
+% Common style of all figures. The figures of the paper have a width of 170 mm.
 \usepackage{amsmath,bm}
 \usepackage{pgfplots}
 \usepgfplotslibrary{fillbetween,groupplots,ternary}
 \usetikzlibrary{plotmarks,calc,arrows.meta}
 \pgfplotsset{compat=1.18,
-  paper/.style={scale only axis,axis lines=box,tick align=inside,tick pos=both,
+  paper/.style={scale only axis,enlargelimits=false,clip mode=individual,clip marker paths=false,axis lines=box,tick align=inside,tick pos=both,
     axis line style={black,thin},tick style={black,thin},major tick length=2.2pt,
     tick label style={font=\footnotesize},label style={font=\footnotesize},
     title style={font=\footnotesize,yshift=-1.2ex},
     grid=major,major grid style={black!14,very thin},scaled ticks=false,
     every axis plot/.append style={line width=.85pt,mark size=1.35pt,mark options={solid,line width=.55pt}},
     legend cell align=left,
-    legend style={font=\scriptsize,fill=white,fill opacity=.8,text opacity=1,draw=black,thin,
+    legend style={font=\footnotesize,fill=white,fill opacity=.8,text opacity=1,draw=black,thin,
       inner xsep=2.5pt,inner ysep=1.5pt,row sep=-1.5pt}},
 }
 \definecolor{cRed}{HTML}{D7191C}
@@ -20,6 +20,7 @@
 \definecolor{cOrange}{HTML}{E07B00}
 \definecolor{cGray}{HTML}{6B7280}
 \definecolor{cPurple}{HTML}{7B3FA0}
+\definecolor{cTeal}{HTML}{0090A0}
 \pgfplotsset{colormap={power}{rgb255=(255,255,255) rgb255=(177,211,235) rgb255=(59,134,188)
   rgb255=(20,88,157) rgb255=(8,44,96)}}
 % Colors and marks of the transmission strategies
@@ -30,9 +31,23 @@
   symmetric/.style={cPurple,dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt,mark=pentagon*,mark size=1.6pt,mark options={solid,fill=white}},
   siso/.style={cGray,mark=*,mark options={solid,fill=white}},
   fixed/.style={cOrange,dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt,mark=square*,mark options={solid,fill=white}},
-  code/.style={cBlue,densely dotted,mark=triangle*,mark size=1.7pt,mark options={solid,fill=white,rotate=180}}}
-% \band{file}{column}{color}: confidence interval in the columns <column>L and <column>U
+  code/.style={cBlue,densely dotted,mark=triangle*,mark size=1.7pt,mark options={solid,fill=white,rotate=180}},
+  general/.style={cTeal,mark=x,mark size=2pt,line width=1.1pt},
+  bound/.style={cTeal!55!black,densely dashed,mark=none,line width=1pt}}
+% \band{file}{column}{color}: statistical uncertainty from <column>L to <column>U
 \newcommand{\band}[3]{%
   \addplot[draw=none,forget plot,name path=L] table[x=x,y=#2L]{#1};
   \addplot[draw=none,forget plot,name path=U] table[x=x,y=#2U]{#1};
   \addplot[#3,fill opacity=.15,draw=none,forget plot] fill between[of=L and U];}
+% All panels of Figures 2 to 7 have the same size.
+\newcommand{\PanelWidth}{46.04583mm}
+\newcommand{\PanelHeight}{41mm}
+\newlength{\PlotCanvasWidth}\setlength{\PlotCanvasWidth}{170mm}
+\pgfplotsset{standard panel/.style={
+    scale only axis,width=\PanelWidth,height=\PanelHeight,
+    tick label style={font=\footnotesize},label style={font=\footnotesize},
+    title style={font=\footnotesize},legend style={font=\footnotesize}}}
+% Center the panels on the width of the figure.
+\newcommand{\FinishPlotCanvas}{%
+    \coordinate (plotmidpoint) at (current bounding box.center);
+    \path ([xshift=-.5\PlotCanvasWidth]plotmidpoint) -- ([xshift=.5\PlotCanvasWidth]plotmidpoint);}

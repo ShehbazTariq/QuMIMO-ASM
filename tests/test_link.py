@@ -31,7 +31,7 @@ def realizations(link):
     return result
 
 
-def test_modes_hardly_couple_in_vacuum_without_pointing_error(link):
+def test_modes_couple_only_weakly_in_vacuum_without_pointing_error(link):
     """Only LG00 and LG10 overlap slightly, since the telescopes cut off the outer part."""
     vacuum = [link._transmission(0.0)] * link.number_of_screens
     h = link.receive.conj().T @ link.propagate(link.transmit, vacuum)
@@ -82,9 +82,9 @@ def test_rates_of_figure_4(realizations, rytov):
     """The rates of three realizations from a new simulation agree with the stored table."""
     matrices, siso = realizations[rytov]
     comparison = Comparison(matrices, siso, Devices(SEEDS))
-    table = select(read_table(DATA / "figure4_realizations.csv"), rytov_variance=rytov)
+    table = select(read_table(DATA / "figure4a_realizations.csv"), rytov_variance=rytov)
     rows = [row for row in table if row["seed"] in SEEDS]
-    settings = select(read_table(DATA / "figure4_rates.csv"), rytov_variance=rytov)
+    settings = select(read_table(DATA / "figure4a_rates.csv"), rytov_variance=rytov)
     for strategy in STRATEGIES:
         if strategy in ("tx", "rx", "asm"):
             photons = column(rows, f"photons_{strategy}").astype(int)

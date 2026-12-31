@@ -1,18 +1,32 @@
-% Figure 4: aggregate rate and rate per photon of the transmission strategies
+% Figure 4: aggregate rate for different turbulence strengths and photon budgets
 \documentclass[10pt,tikz,border=0pt]{standalone}
 \input{style.tex}
 \begin{document}
 \begin{tikzpicture}
 \newcommand{\curves}[1]{\foreach \s/\c in {asm/cRed,rx/black,tx/cGreen,symmetric/cPurple,siso/cGray,fixed/cOrange,code/cBlue}{\edef\t{\noexpand\band{#1}{\s}{\c}\noexpand\addplot[\s] table[x=x,y=\s]{#1};}\t}}
-\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=13.5mm},width=50mm,height=44mm,
-  xmin=-.06,xmax=2.56,xtick={0,.5,...,2.5},ymin=0,xlabel={Rytov variance $\sigma_R^2$},ylabel style={yshift=-1ex}]
-\nextgroupplot[title={\textbf{(a)}},ymax=2.4,ytick={0,.5,...,2.5},ylabel={Aggregate rate (ebits/channel use)},
+\begin{groupplot}[paper,group style={group size=2 by 1,horizontal sep=20mm},standard panel,
+  xmin=0,xmax=2.5,xtick={0,.5,...,2.5},ymin=0,xlabel={Rytov variance $\sigma_R^2$},ylabel style={align=center,yshift=-1ex}]
+\nextgroupplot[title={\textbf{(a)}},ymax=2.1,ytick={0,.5,...,2},ylabel={Aggregate rate $\mathcal R$\\(ebits/channel use)},
   legend to name=leg,legend columns=4,legend style={column sep=3pt,/tikz/every even column/.append style={column sep=7pt}}]
 \curves{a.dat}
 \legend{ASM,Rx combining,Tx precoding,Symmetric subspace,SISO,Fixed modes,{$[[4,2,2]]$ code}}
-\nextgroupplot[title={\textbf{(b)}},ymax=1.04,ytick={0,.2,...,1},ylabel={Rate per photon (ebits/photon)}]
-\curves{b.dat}
+\nextgroupplot[title={\textbf{(b)}},xmin=0,xmax=4,xtick={0,1,2,3,4},xlabel={Photon budget (photons/channel use)},ymax=1.2,ytick={0,.2,...,1.2},ylabel={Aggregate rate $\mathcal R$\\(ebits/channel use)}]
+\band{b.dat}{siso}{cGray}
+\band{b.dat}{fixed}{cOrange}
+\band{b.dat}{code}{cBlue}
+\band{b.dat}{symmetric}{cPurple}
+\band{b.dat}{tx}{cGreen}
+\band{b.dat}{rx}{black}
+\band{b.dat}{asm}{cRed}
+\addplot[code,mark repeat=5,forget plot] table[x=x,y=code]{b.dat};
+\addplot[symmetric,mark repeat=5,forget plot] table[x=x,y=symmetric]{b.dat};
+\addplot[fixed,mark repeat=5,forget plot] table[x=x,y=fixed]{b.dat};
+\addplot[rx,mark repeat=5,forget plot] table[x=x,y=rx]{b.dat};
+\addplot[siso,mark repeat=5,forget plot] table[x=x,y=siso]{b.dat};
+\addplot[tx,mark repeat=5,forget plot] table[x=x,y=tx]{b.dat};
+\addplot[asm,mark repeat=5,forget plot] table[x=x,y=asm]{b.dat};
 \end{groupplot}
 \node[anchor=south] at ($(group c1r1.north west)!.5!(group c2r1.north east)+(0,5mm)$) {\pgfplotslegendfromname{leg}};
+\FinishPlotCanvas
 \end{tikzpicture}
 \end{document}

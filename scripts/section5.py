@@ -1,4 +1,4 @@
-"""Values and confidence intervals that support the statements in Section 5.
+"""Values that support the statements in Section 5.
 
     python scripts/simulate.py turbulence pointing csi-age statistical-modes
     python scripts/simulate.py map --points 1,3.5 1,4.5 3,7.5 3,9.5 5,9 5,10
@@ -7,7 +7,7 @@
     python scripts/section5.py
 
 Table: data/section5_numbers.csv with the section of the paper, the quantity, the
-Rytov variance, the value and its confidence interval.
+Rytov variance, the value and the limits of its statistical uncertainty.
 """
 
 import numpy as np
@@ -21,18 +21,26 @@ from common import (
     read_table,
     write_table,
 )
+from figure4 import BUDGET_RYTOV
 from statistical_modes import receive
 
 from qumimo_asm.codes import code_two_way_rate, symmetric_two_way_rate
 from qumimo_asm.intervals import bootstrap, mean_interval, relative_gain
 from qumimo_asm.link import PHOTONS
-from qumimo_asm.measures import stream_fidelity
-from qumimo_asm.parameters import Parameters
+from qumimo_asm.measures import bell_state_fidelity
+from qumimo_asm.parameters import RYTOV_SWEEP, Parameters
 from qumimo_asm.photons import pair_probabilities
-from qumimo_asm.strategies import NAMES, STRATEGIES, Comparison, Devices, gain
+from qumimo_asm.strategies import (
+    NAMES,
+    STRATEGIES,
+    Comparison,
+    Devices,
+    gain,
+    highest_rate,
+)
 from qumimo_asm.tables import column, select
 
-EBITS, PERCENT = "ebits per channel use", "%"
+EBITS, EBITS_PER_PHOTON, PERCENT = "ebits per channel use", "ebits per photon", "%"
 MAP_POINTS = ((1.0, 3.5), (1.0, 4.5), (3.0, 7.5), (3.0, 9.5), (5.0, 9.0), (5.0, 10.0))
 """Points of Figure 5a near the dotted line or above it for which Bob also uses 66 modes."""
 
@@ -42,7 +50,7 @@ def share(values):
     return tuple(100 * x for x in mean_interval(values))
 
 
-# Sections 5.1 to 5.5, one Rytov variance at a time
+# Sections 5.1 to 5.3, one Rytov variance at a time
 
 
 def crosstalk_and_loss(comparison):
@@ -62,15 +70,13 @@ def crosstalk_and_loss(comparison):
     tau = np.linalg.svd(comparison.matrices[:, PHOTONS], compute_uv=False) ** 2
     for k in range(4):
         yield f"Mean transmissivity of the matched mode k = {k + 1}", *mean_interval(tau[:, k]), ""
-    below = np.mean(tau <= 0.5, axis=1)
-    yield "Matched modes with a transmissivity of at most 1/2 (Section 5.6)", *share(below), PERCENT
 
 
 def fidelity(comparison):
     """Section 5.2: ASM with four photons and with an empty weakest mode."""
     for photons in (4, 3):
-        kept, correct = comparison.streams("asm", photons)
-        supported = stream_fidelity(kept, correct) >= 0.9
+        kept, correct = comparison.delivered_pairs("asm", photons)
+        supported = bell_state_fidelity(kept, correct) >= 0.9
         name = f"ASM with {'four' if photons == 4 else 'three'} photons"
         interval = bootstrap(lambda x: x, supported.mean(axis=1))
         yield f"{name}: non-outage probability", *interval, ""
@@ -80,6 +86,20 @@ def fidelity(comparison):
             outages = ~supported
             value = 100 * outages[:, 3].sum() / outages.sum()
             yield "ASM with four photons: outages in the weakest mode", value, None, None, PERCENT
+
+
+def general_maps(rytov):
+    """Section 5.2: two Bell pairs with general CPTP maps and with ASM for perfect CSI."""
+    rows = select(read_table("figure3c_general_maps.csv"), rytov_variance=rytov)
+    fidelity = column(rows, "fidelity")
+    # ASM: pair k has the fidelity 1 if Bob keeps it (probability tau_k), and 1/4 otherwise.
+    asm = np.prod([(1 + 3 * column(rows, f"tau_{k}")) / 4 for k in (1, 2)], axis=0)
+    name = "General CPTP maps"
+    yield f"{name}: entanglement fidelity minus that of ASM", *mean_interval(fidelity - asm), ""
+    gap = column(rows, "upper_bound") - fidelity
+    yield f"{name}: upper bound minus entanglement fidelity", *mean_interval(gap), ""
+    one_lost = column(rows, "fidelity_one_lost")
+    yield f"{name}: entanglement fidelity if one photon is lost", *mean_interval(one_lost), ""
 
 
 def aggregate_rate(comparison, performance):
@@ -100,24 +120,8 @@ def aggregate_rate(comparison, performance):
     yield "[[4,2,2]] code: rate on matched modes relative to fixed modes", *ratio, ""
 
 
-def photon_efficiency(comparison, performance, rytov):
-    """Section 5.4: ASM with four photons in every channel use."""
-    four = next(p for p in comparison.settings("asm") if p.threshold is None and p.photons[0] == 4)
-    change = relative_gain(four.rate, performance["asm"].rate)
-    yield "ASM with four photons in every channel use: change of the rate", *change, PERCENT
-    selected = next(
-        row["rate_per_photon"]
-        for row in read_table("figure4_rates.csv")
-        if (row["strategy"], row["rytov_variance"]) == ("asm", rytov)
-    )
-    value = four.mean / 4
-    yield "ASM with four photons: rate per photon", value, None, None, "ebits per photon"
-    value = 100 * (selected / value - 1)
-    yield "Selection of the modes: increase of the rate per photon", value, None, None, PERCENT
-
-
 def receive_modes(performance, rytov):
-    """Section 5.5: more receive modes, optimized modes and symmetric states."""
+    """Section 5.3: more receive modes, optimized modes and symmetric states."""
     comparison = compare("turbulence", rytov, receive_modes=ALL_LIGHT)
     light = comparison.all(("symmetric", "rx", "asm"))
     for strategy, result in light.items():
@@ -131,7 +135,7 @@ def receive_modes(performance, rytov):
     yield "All light: gain of ASM over the symmetric subspace strategy", *interval, PERCENT
     interval = relative_gain(asm, light["symmetric"].rate)
     yield (
-        "ASM with four receive modes relative to the symmetric subspace strategy with all light",
+        "ASM with four receive modes: gain over the symmetric subspace strategy with all light",
         *interval,
         PERCENT,
     )
@@ -141,7 +145,7 @@ def receive_modes(performance, rytov):
     beam = symmetric_two_way_rate(arrived)
     yield "Four symmetric photons in the single beam of SISO: rate", *mean_interval(beam), EBITS
     interval = relative_gain(beam, asm)
-    yield "Four symmetric photons in the single beam relative to ASM", *interval, PERCENT
+    yield "Four symmetric photons in the single beam: rate increase over ASM", *interval, PERCENT
     # Modes that are optimized for the channel statistics, for each strategy separately
     optimized = {}
     for strategy in ("tx", "rx", "asm"):
@@ -162,25 +166,63 @@ def receive_modes(performance, rytov):
 def one_strength(rytov):
     comparison = compare("turbulence", rytov)
     performance = comparison.all()
-    parts = {
-        "5.1": crosstalk_and_loss(comparison),
-        "5.2": fidelity(comparison),
-        "5.3": aggregate_rate(comparison, performance),
-        "5.4": photon_efficiency(comparison, performance, rytov),
-        "5.5": receive_modes(performance, rytov),
-    }
+    parts = [
+        ("5.1", crosstalk_and_loss(comparison)),
+        ("5.2", fidelity(comparison)),
+        ("5.2", general_maps(rytov)),
+        ("5.3", aggregate_rate(comparison, performance)),
+        ("5.3", receive_modes(performance, rytov)),
+    ]
     return [
-        [section, quantity, rytov, *values]
-        for section, rows in parts.items()
-        for quantity, *values in rows
+        [section, quantity, rytov, *values] for section, rows in parts for quantity, *values in rows
     ]
 
 
-# Section 5.6, mostly from the tables of Figure 5
+# Section 5.3: photon efficiency
+
+
+def without_selection(rytov):
+    """ASM with four photons in every channel use."""
+    comparison = compare("turbulence", rytov)
+    settings = comparison.settings("asm")
+    four = next(p for p in settings if p.threshold is None and p.photons[0] == 4)
+    change = relative_gain(four.rate, highest_rate(settings).rate)
+    name = "ASM with four photons in every channel use"
+    return [
+        [f"{name}: aggregate rate", rytov, *mean_interval(four.rate), EBITS],
+        [f"{name}: change of the rate", rytov, *change, PERCENT],
+        [f"{name}: rate per photon", rytov, *mean_interval(four.rate / 4), EBITS_PER_PHOTON],
+    ]
+
+
+def photon_budget():
+    """Rates from the table of Figure 4b."""
+    table = read_table("figure4b_photon_budget.csv")
+    rows = {strategy: select(table, strategy=strategy) for strategy in ("asm", "tx", "siso")}
+
+    def rate(strategy, budget):
+        (row,) = select(rows[strategy], photon_budget=budget)
+        return [row[name] for name in ("rate", "rate_low", "rate_high")]
+
+    for strategy in rows:
+        name = f"Photon budget of two photons: rate of {NAMES[strategy]}"
+        yield [name, BUDGET_RYTOV, *rate(strategy, 2.0), EBITS]
+    three = rate("asm", 3.0)
+    yield ["Photon budget of three photons: rate of ASM", BUDGET_RYTOV, *three, EBITS]
+    per_photon = [value / 3 for value in three]
+    name = "Photon budget of three photons: rate per photon of ASM"
+    yield [name, BUDGET_RYTOV, *per_photon, EBITS_PER_PHOTON]
+    difference = column(rows["siso"], "rate") - column(rows["asm"], "rate")
+    limit = zero(column(rows["asm"], "photon_budget"), difference)
+    name = "Photon budget above which ASM has a higher rate than SISO"
+    yield [name, BUDGET_RYTOV, limit, None, None, "photons per channel use"]
+
+
+# Section 5.4, mostly from the tables of Figure 5
 
 
 def zero(x, y):
-    """Position at which a gain falls below zero, by linear interpolation between the points."""
+    """Position at which a difference falls below zero, by linear interpolation."""
     last = np.flatnonzero(y > 0)[-1]
     return float(x[last] + y[last] * (x[last + 1] - x[last]) / (y[last] - y[last + 1]))
 
@@ -218,9 +260,7 @@ def link_conditions():
         ("Smallest", min(peaks, key=lambda row: row["gain"])),
         ("Largest", max(peaks, key=lambda row: row["gain"])),
     ):
-        quantity = (
-            f"{text} maximum of the gain over the link lengths (z = {row['link_length_km']:g} km)"
-        )
+        quantity = f"{text} maximum gain among all link lengths (z = {row['link_length_km']:g} km)"
         interval = [row[name] for name in ("gain", "gain_low", "gain_high")]
         yield [quantity, row["rytov_variance"], *interval, PERCENT]
     for z in (1.0, 3.0, 5.0):
@@ -229,11 +269,12 @@ def link_conditions():
 
     yield from sum(parallel(beyond_the_line, MAP_POINTS), [])
 
-    table = read_table("figure5b_pointing.csv")
+    table = read_table("figure5e_pointing.csv")
     row = select(table, pointing_error_urad=0.0, rytov_variance=0.0)[0]
     interval = [row[name] for name in ("gain", "gain_low", "gain_high")]
     best = NAMES[row["best_other"]]
-    yield [f"Gain over {best}, the best strategy without pointing error", 0.0, *interval, PERCENT]
+    quantity = f"Gain without pointing error over the best other strategy ({best})"
+    yield [quantity, 0.0, *interval, PERCENT]
 
     table = read_table("figure5c_csi_age.csv")
     for rytov in STRENGTHS[1:]:
@@ -250,12 +291,17 @@ def link_conditions():
         limit = zero(column(rows, "device_loss_db"), column(rows, "gain"))
         yield ["Loss per mode device with zero gain", rytov, limit, None, None, "dB"]
 
-    rows = select(read_table("figure5e_communication.csv"), communication="one-way")
+    rows = select(read_table("figure5b_communication.csv"), communication="one-way")
     row = max(rows, key=lambda row: row["gain"])
     interval = [row[name] for name in ("gain", "gain_low", "gain_high")]
     yield ["Largest gain with one-way communication", row["rytov_variance"], *interval, PERCENT]
     limit = zero(column(rows, "rytov_variance"), column(rows, "gain"))
     yield ["Rytov variance with zero gain for one-way communication", None, limit, None, None, ""]
+    for rytov in STRENGTHS:
+        matrices = compare("turbulence", rytov).matrices[:, PHOTONS]
+        weak = np.linalg.svd(matrices, compute_uv=False) ** 2 <= 0.5
+        quantity = "Matched modes with a transmissivity of at most 1/2"
+        yield [quantity, rytov, *share(weak.mean(axis=1)), PERCENT]
     yield [
         "Round trip of the light over 3 km",
         None,
@@ -268,10 +314,12 @@ def link_conditions():
 
 if __name__ == "__main__":
     rows = sum(parallel(one_strength, STRENGTHS), [])
+    rows += [["5.3", *row] for row in sum(parallel(without_selection, RYTOV_SWEEP), [])]
     # The same quantity for all Rytov variances in consecutive rows
     order = {(row[0], row[1]): i for i, row in reversed(list(enumerate(rows)))}
     rows.sort(key=lambda row: (order[row[0], row[1]], row[2]))
-    rows += [["5.6", *row] for row in link_conditions()]
+    rows += [["5.3", *row] for row in photon_budget()]
+    rows += [["5.4", *row] for row in link_conditions()]
     write_table(
         "section5_numbers.csv",
         ["section", "quantity", "rytov_variance", "value", "low", "high", "unit"],

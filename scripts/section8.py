@@ -6,9 +6,9 @@
 - The transformation of the modes is the unitary matrix that is closest to the
   estimated channel. Here it is only the start of a numerical optimization in each
   channel realization, for the predicted aggregate rate or for the predicted mean
-  fidelity of the streams.
-- Bob uses one type of flag. Here he also distinguishes empty modes from modes with
-  several photons.
+  Bell-state fidelity.
+- Bob assigns the same flag to empty modes and to modes with several photons. Here he
+  uses separate flags.
 
 Table: data/section8_numbers.csv
 """
@@ -22,9 +22,9 @@ from qumimo_asm import photons
 from qumimo_asm.intervals import mean_interval, relative_gain
 from qumimo_asm.link import PHOTONS
 from qumimo_asm.measures import (
+    bell_state_fidelity,
     non_outage,
-    stream_fidelity,
-    stream_statistics,
+    pair_statistics,
     two_way_rate,
     weighted_entropy,
 )
@@ -42,8 +42,8 @@ def rotation(x):
     return expm(generator - dagger(generator))
 
 
-def mean_stream_fidelity(probabilities):
-    return stream_fidelity(*stream_statistics(probabilities)).mean(axis=-1)
+def mean_bell_state_fidelity(probabilities):
+    return bell_state_fidelity(*pair_statistics(probabilities)).mean(axis=-1)
 
 
 class OptimizedLink(AdaptiveLink):
@@ -74,7 +74,7 @@ class OptimizedLink(AdaptiveLink):
 
 
 class OptimizedFidelity(OptimizedLink):
-    objective = staticmethod(mean_stream_fidelity)
+    objective = staticmethod(mean_bell_state_fidelity)
 
 
 def optimized(task):
@@ -86,15 +86,15 @@ def optimized(task):
     result = Comparison(channels.matrices[:, :, :4], channels.siso, devices)
     result.adaptive = link(result.matrices, devices)
     if link is OptimizedFidelity:
-        name = f"{NAMES[strategy]} optimized for the fidelity: non-outage probability"
-        return [name, rytov, non_outage(*result.streams(strategy))]
+        name = f"{NAMES[strategy]} optimized for the Bell-state fidelity: non-outage probability"
+        return [name, rytov, non_outage(*result.delivered_pairs(strategy))]
     rates = result.performance(strategy).rate, closest.performance(strategy).rate
     name = f"{NAMES[strategy]} optimized for the rate: change of the rate"
     return [name, rytov, *relative_gain(*rates), "%"]
 
 
-def rate_with_detailed_flags(h):
-    """Two-way rate if Bob distinguishes empty modes from modes with several photons."""
+def rate_with_separate_flags(h):
+    """Two-way rate if Bob uses separate flags for empty modes and modes with several photons."""
     h = photons.contraction(h)
     n = h.shape[-1]
     order, lost_light = photons._photon_orders(n), photons._lost_light(h, n)
@@ -114,7 +114,7 @@ def rate_with_detailed_flags(h):
     return rate
 
 
-def detailed_flags(rytov):
+def separate_flags(rytov):
     channels = load("turbulence", rytov)
     matrices = channels.matrices[:, :, :4]
     link = AdaptiveLink(matrices, Devices(channels.seeds, draws=1))
@@ -124,8 +124,8 @@ def detailed_flags(rytov):
             h = matrices[:, PHOTONS]
         else:
             h = link.transmission(strategy, 4).matrices[0]
-        change = rate_with_detailed_flags(h) - two_way_rate(pair_probabilities(h))
-        name = f"{NAMES[strategy]} with four photons: change of the rate for flags with more detail"
+        change = rate_with_separate_flags(h) - two_way_rate(pair_probabilities(h))
+        name = f"{NAMES[strategy]} with four photons: change of the rate with separate flags"
         rows.append([name, rytov, *mean_interval(change), "ebits per channel use"])
     return rows
 
@@ -138,8 +138,8 @@ if __name__ == "__main__":
         for rytov in STRENGTHS
     ]
     rows = parallel(optimized, tasks)
-    details = sum(parallel(detailed_flags, STRENGTHS), [])
-    rows += sorted(details, key=lambda row: row[0])
+    flags = sum(parallel(separate_flags, STRENGTHS), [])
+    rows += sorted(flags, key=lambda row: row[0])
     rows = [["8.3", *row, *[None] * (6 - len(row))] for row in rows]
     write_table(
         "section8_numbers.csv",

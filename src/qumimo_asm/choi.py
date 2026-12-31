@@ -82,8 +82,8 @@ def trace_condition_error(choi: np.ndarray, pairs: int) -> float:
     return float(np.abs(reduced - np.eye(2**pairs)).max())
 
 
-def stream_fidelity(choi: np.ndarray, pairs: int, pair: int) -> tuple[float, float]:
-    """Probability that Bob keeps a pair, and the fidelity of the pair in this case."""
+def bell_state_fidelity(choi: np.ndarray, pairs: int, pair: int) -> tuple[float, float]:
+    """Probability that Bob keeps a pair, and the Bell-state fidelity of the pair in this case."""
     state = choi / 2**pairs
     shape = [2] * pairs + [3] * pairs
     state = np.moveaxis(state.reshape(shape * 2), [pair, pairs + pair], [0, 1])

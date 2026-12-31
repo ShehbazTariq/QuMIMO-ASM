@@ -103,7 +103,7 @@ def paper_data(data: Path, number: int) -> dict[str, dict]:
 
 
 def _with_interval(rows, name, prefix, low=None, high=None):
-    """Columns <prefix>, <prefix>L and <prefix>U of a value and its confidence interval."""
+    """Columns <prefix>, <prefix>L and <prefix>U of a value and the limits of its uncertainty."""
     low, high = low or f"{name}_low", high or f"{name}_high"
     names = {prefix: name, f"{prefix}L": low, f"{prefix}U": high}
     return {key: column(rows, value) for key, value in names.items()}
@@ -135,25 +135,33 @@ def _figure2(data):
 
 
 def _figure3(data):
-    rows = read_table(data / "figure3_fidelity.csv")
-    fidelity = {"x": column(select(rows, strategy="asm"), "rytov_variance")}
-    non_outage = dict(fidelity)
+    rows = read_table(data / "figure3ab_fidelity.csv")
+    pairs = read_table(data / "figure3c_entanglement_fidelity.csv")
+    x = {"x": column(select(rows, strategy="asm"), "rytov_variance")}
+    fidelity, non_outage, entanglement = dict(x), dict(x), dict(x)
     for strategy in ("asm", "rx", "tx", "fixed", "code"):
         chosen = select(rows, strategy=strategy)
         fidelity |= _with_interval(chosen, "fidelity", strategy)
         non_outage |= _with_interval(chosen, "non_outage", strategy)
-    return {"a": fidelity, "b": non_outage}
+    name = "entanglement_fidelity"
+    for strategy in ("asm", "rx", "tx", "fixed", "code", "general"):
+        chosen = select(pairs, strategy=strategy)
+        entanglement |= _with_interval(chosen, name, strategy, "low", "high")
+    entanglement["bound"] = column(select(pairs, strategy="upper_bound"), name)
+    return {"a": fidelity, "b": non_outage, "c": entanglement}
 
 
 def _figure4(data):
-    rows = read_table(data / "figure4_rates.csv")
-    rate = {"x": column(select(rows, strategy="asm"), "rytov_variance")}
-    per_photon = dict(rate)
-    for strategy in STRATEGIES:
-        chosen = select(rows, strategy=strategy)
-        rate |= _with_interval(chosen, "rate", strategy)
-        per_photon |= _with_interval(chosen, "rate_per_photon", strategy)
-    return {"a": rate, "b": per_photon}
+    files = {}
+    for panel, name, x in (
+        ("a", "figure4a_rates.csv", "rytov_variance"),
+        ("b", "figure4b_photon_budget.csv", "photon_budget"),
+    ):
+        rows = read_table(data / name)
+        files[panel] = {"x": column(select(rows, strategy="asm"), x)}
+        for strategy in STRATEGIES:
+            files[panel] |= _with_interval(select(rows, strategy=strategy), "rate", strategy)
+    return files
 
 
 def gain_map(rows: list[dict], lengths: int = 65, strengths: int = 81):
@@ -193,24 +201,24 @@ def _figure5(data):
         rows = sorted(rows, key=lambda row: row[name])
         return {"x": column(rows, name)} | _with_interval(rows, "gain", "g")
 
-    pointing = read_table(data / "figure5b_pointing.csv")
+    communication = read_table(data / "figure5b_communication.csv")
+    for kind in ("two-way", "one-way"):
+        rows = select(communication, communication=kind)
+        files[kind] = sweep(rows, "rytov_variance")
     age = read_table(data / "figure5c_csi_age.csv")
     loss = read_table(data / "figure5d_device_loss.csv")
+    pointing = read_table(data / "figure5e_pointing.csv")
     for index, rytov in enumerate((0.0, 1.25, 2.5)):
+        files[f"loss{index}"] = sweep(select(loss, rytov_variance=rytov), "device_loss_db")
         files[f"pointing{index}"] = sweep(
             select(pointing, rytov_variance=rytov), "pointing_error_urad"
         )
-        files[f"loss{index}"] = sweep(select(loss, rytov_variance=rytov), "device_loss_db")
         rows = select(age, rytov_variance=rytov, pointing_drift="with age")
         files[f"age{index}"] = sweep(rows, "csi_age_rx_ms")
         if rytov:
             constant = select(age, rytov_variance=rytov, pointing_drift="constant")
             start = [row for row in rows if row["csi_age_rx_ms"] == 0]
             files[f"drift{index}"] = sweep(start + constant, "csi_age_rx_ms")
-    communication = read_table(data / "figure5e_communication.csv")
-    for kind in ("two-way", "one-way"):
-        rows = select(communication, communication=kind)
-        files[kind] = sweep(rows, "rytov_variance")
     return files
 
 

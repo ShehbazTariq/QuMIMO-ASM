@@ -1,4 +1,4 @@
-"""Performance measures: stream entanglement fidelity, non-outage probability and aggregate rate.
+"""Performance measures: fidelities, non-outage probability and aggregate rate.
 
 The functions use the joint probabilities of the erasure flags and the Bell
 states from qumimo_asm.photons.pair_probabilities.
@@ -70,7 +70,23 @@ def _marginal(p, kept, pair):
     return p.sum(axis=others)
 
 
-def stream_statistics(probabilities: dict) -> tuple[np.ndarray, np.ndarray]:
+def entanglement_fidelity(probabilities: dict) -> np.ndarray:
+    """Entanglement fidelity F_e of all m Bell pairs of a channel use, which includes the loss.
+
+    Bob replaces each flagged qubit by one with random polarization. The pair is
+    then in the state Phi+ with the probability 1/4.
+    """
+    m = max(map(len, probabilities))
+    fidelity, missing = 0.0, 1.0
+    for kept, p in probabilities.items():
+        p = _flat(p, kept)
+        fidelity = fidelity + p[..., 0] / 4 ** (m - len(kept))
+        missing = missing - p.sum(axis=-1)
+    # No pair is kept with the remaining probability.
+    return fidelity + missing / 4**m
+
+
+def pair_statistics(probabilities: dict) -> tuple[np.ndarray, np.ndarray]:
     """Probability that Bob keeps pair k, and that he keeps it in the state Phi+ (last axis k)."""
     n = max(map(len, probabilities))
     kept_pairs = np.zeros((*_batch_shape(probabilities), n))
@@ -83,16 +99,16 @@ def stream_statistics(probabilities: dict) -> tuple[np.ndarray, np.ndarray]:
     return kept_pairs, correct
 
 
-def stream_fidelity(kept_pairs: np.ndarray, correct: np.ndarray) -> np.ndarray:
-    """Stream entanglement fidelity F_k of a pair that Bob does not flag."""
+def bell_state_fidelity(kept_pairs: np.ndarray, correct: np.ndarray) -> np.ndarray:
+    """Bell-state fidelity F_k of a pair that Bob does not flag."""
     return np.divide(correct, kept_pairs, out=np.zeros_like(correct), where=kept_pairs > 0)
 
 
 def mean_fidelity(kept_pairs: np.ndarray, correct: np.ndarray) -> float:
-    """Fidelity averaged over all pairs that Bob keeps in all streams and channel realizations."""
+    """Bell-state fidelity averaged over all pairs that Bob keeps in all channel realizations."""
     return float(correct.sum() / kept_pairs.sum())
 
 
 def non_outage(kept_pairs: np.ndarray, correct: np.ndarray, minimum: float = 0.9) -> float:
-    """Non-outage probability: fraction of streams and realizations with F_k >= F_min."""
-    return float(np.mean(stream_fidelity(kept_pairs, correct) >= minimum))
+    """Non-outage probability: fraction of Bell pairs and realizations with F_k >= F_min."""
+    return float(np.mean(bell_state_fidelity(kept_pairs, correct) >= minimum))

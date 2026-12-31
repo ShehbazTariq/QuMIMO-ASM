@@ -1,15 +1,18 @@
-"""Figure 4: aggregate rate and rate per photon of the transmission strategies.
+"""Figure 4: aggregate rate for different turbulence strengths and photon budgets.
 
     python scripts/simulate.py turbulence
     python scripts/figure4.py
 
-Table: data/figure4_rates.csv. The columns photons and fewest_photons contain the
-mean number of photons at the highest rate (panel a) and the smallest mean number
-for a rate within 5% of it (panel b). The column setting contains the threshold
-tau_min or the LG modes (numbered from 0) with the highest mean rate.
+Panel a: data/figure4a_rates.csv with the highest mean rate of each strategy. The column
+photons contains the mean number of photons at this rate, and the column setting contains
+the threshold tau_min or the LG modes (numbered from 0). The file
+data/figure4a_realizations.csv contains the rate in each channel realization for three
+Rytov variances, and the number of photons of the strategies with CSI.
 
-data/figure4_realizations.csv contains the rate in each channel realization for
-three Rytov variances, and the number of photons of the strategies with CSI.
+Panel b: data/figure4b_photon_budget.csv with the highest mean rate of each strategy at a
+Rytov variance of 2.5 for different photon budgets, i.e., upper limits on the mean number
+of photons per channel use. A strategy can alternate between two settings, or between a
+setting and channel uses without photons.
 """
 
 import numpy as np
@@ -17,25 +20,12 @@ from common import STRENGTHS, compare, parallel, write_table
 
 from qumimo_asm.intervals import mean_interval, resampled_rows
 from qumimo_asm.parameters import RYTOV_SWEEP
-from qumimo_asm.strategies import STRATEGIES, fewest_photons, highest_rate
+from qumimo_asm.strategies import STRATEGIES, rate_for_budget
 
 WITH_CSI = ("tx", "rx", "asm")
-
-
-def rate_per_photon(options):
-    """Rate per photon with its interval, and the mean number of photons, for the fewest photons."""
-    if len(options) == 1:
-        photons = options[0].photons.mean()
-        return *(x / photons for x in mean_interval(options[0].rate)), photons
-    rates = np.array([option.rate for option in options])
-    photons = np.array([option.photons for option in options])
-    rate, number = fewest_photons(rates.mean(axis=1), photons.mean(axis=1))
-    samples = []
-    for rows in resampled_rows(rates.shape[1]):
-        weights = np.bincount(rows, minlength=rates.shape[1]) / len(rows)
-        sample = fewest_photons(rates @ weights, photons @ weights)
-        samples.append(sample[0] / sample[1])
-    return rate / number, *np.percentile(samples, [2.5, 97.5]), number
+BUDGETS = np.arange(81) / 20
+BUDGET_RYTOV = 2.5
+"""Rytov variance of panel b."""
 
 
 def describe(performance):
@@ -48,14 +38,13 @@ def describe(performance):
 
 
 def evaluate(rytov):
+    """Panel a."""
     comparison = compare("turbulence", rytov)
-    rows, best = [], {}
-    for strategy in STRATEGIES:
-        options = comparison.settings(strategy)
-        chosen = best[strategy] = highest_rate(options)
-        *efficiency, fewest = rate_per_photon(options)
+    best = comparison.all()
+    rows = []
+    for strategy, chosen in best.items():
         rate = [*mean_interval(chosen.rate), chosen.photons.mean()]
-        rows.append([rytov, strategy, *rate, describe(chosen), *efficiency, fewest])
+        rows.append([rytov, strategy, *rate, describe(chosen)])
     realizations = []
     if rytov in STRENGTHS:
         for index in range(len(comparison.matrices)):
@@ -65,16 +54,35 @@ def evaluate(rytov):
     return rows, realizations
 
 
+def photon_budgets(strategy):
+    """Panel b. The settings are chosen again for each bootstrap sample."""
+    settings = compare("turbulence", BUDGET_RYTOV).settings(strategy)
+    rates = np.array([setting.rate for setting in settings])
+    photons = np.array([setting.photons for setting in settings])
+    realizations = rates.shape[1]
+    values = rate_for_budget(rates.mean(axis=1), photons.mean(axis=1), BUDGETS)
+    samples = []
+    for rows in resampled_rows(realizations):
+        weights = np.bincount(rows, minlength=realizations) / realizations
+        samples.append(rate_for_budget(rates @ weights, photons @ weights, BUDGETS))
+    low, high = np.percentile(samples, [2.5, 97.5], axis=0)
+    return [[strategy, *row] for row in zip(BUDGETS, values, low, high, strict=True)]
+
+
 if __name__ == "__main__":
     rows, realizations = zip(*parallel(evaluate, RYTOV_SWEEP), strict=True)
     write_table(
-        "figure4_rates.csv",
-        ["rytov_variance", "strategy", "rate", "rate_low", "rate_high", "photons", "setting"]
-        + ["rate_per_photon", "rate_per_photon_low", "rate_per_photon_high", "fewest_photons"],
+        "figure4a_rates.csv",
+        ["rytov_variance", "strategy", "rate", "rate_low", "rate_high", "photons", "setting"],
         sum(rows, []),
     )
     write_table(
-        "figure4_realizations.csv",
+        "figure4a_realizations.csv",
         ["rytov_variance", "seed", *STRATEGIES, *(f"photons_{s}" for s in WITH_CSI)],
         sum(realizations, []),
+    )
+    write_table(
+        "figure4b_photon_budget.csv",
+        ["strategy", "photon_budget", "rate", "rate_low", "rate_high"],
+        sum(parallel(photon_budgets, STRATEGIES), []),
     )

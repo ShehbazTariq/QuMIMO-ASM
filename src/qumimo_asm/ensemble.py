@@ -15,7 +15,7 @@ from qumimo_asm.parameters import REALIZATIONS, Parameters
 
 @dataclass(frozen=True)
 class Setting:
-    """One link and one turbulence strength, i.e. one point of a figure."""
+    """One link and one turbulence strength, i.e., one point of a figure."""
 
     rytov: float
     parameters: Parameters = Parameters()

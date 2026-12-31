@@ -28,7 +28,7 @@ ALL_LIGHT = 66
 """Receive modes that contain approximately all light in Bob's telescope on the 3 km link."""
 SEEDS = range(1, REALIZATIONS + 1)
 
-# Figures 5b and 5c. The other points of these panels come from the turbulence sweep.
+# Figures 5c and 5e. The other points of these panels come from the turbulence sweep.
 POINTING_URAD = (0.0, 1.75, 5.0, 7.0, 10.0)
 AGES_MS = (0.0, 0.1, 0.15, 0.25, 0.35, 0.5)
 
@@ -63,7 +63,7 @@ MAP_CHECK_POINTS = tuple((z, rytov) for z in (1.0, 3.0, 5.0) for rytov in (2.5, 
 
 
 def map_setting(length_km: float, check: str | None = None) -> Setting:
-    """The stored matrices contain 66 receive modes, so that Section 5.6 can also use more light.
+    """The stored matrices contain 66 receive modes, so that Section 5.4 can also use more light.
 
     The map uses the first four. The tests of its accuracy store only these.
     """

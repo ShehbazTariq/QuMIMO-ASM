@@ -7,16 +7,16 @@ from scipy.stats import unitary_group
 
 from qumimo_asm import fock, photons
 from qumimo_asm.choi import (
+    bell_state_fidelity,
     choi_operator,
     erasure_choi,
     isometry,
     product_choi,
     smallest_eigenvalue,
-    stream_fidelity,
     trace_condition_error,
 )
 from qumimo_asm.codes import code_encoder
-from qumimo_asm.measures import stream_statistics
+from qumimo_asm.measures import entanglement_fidelity, pair_statistics
 
 
 def random_channel(n, seed):
@@ -71,10 +71,23 @@ def test_code_agrees_with_the_calculation_in_fock_space():
 def test_fidelity_from_the_choi_operator():
     h = random_channel(3, seed=7)[0]
     choi = choi_operator(h)
-    kept, correct = stream_statistics(photons.pair_probabilities(h))
+    kept, correct = pair_statistics(photons.pair_probabilities(h))
     for pair in range(3):
-        probability, fidelity = stream_fidelity(choi, 3, pair)
+        probability, fidelity = bell_state_fidelity(choi, 3, pair)
         assert_allclose([probability, probability * fidelity], [kept[pair], correct[pair]])
+
+
+def test_entanglement_fidelity_from_the_choi_operator():
+    """Bob replaces each flagged qubit by one with random polarization."""
+    h = random_channel(2, seed=8)[0]
+    state = choi_operator(h).reshape(2, 2, 3, 3, 2, 2, 3, 3) / 4
+    for axes in ((2, 6), (3, 7)):
+        blocks = np.moveaxis(state, axes, (0, 1))
+        replaced = blocks[:2, :2] + np.multiply.outer(np.eye(2) / 2, blocks[2, 2])
+        state = np.moveaxis(replaced, (0, 1), axes)
+    pairs = np.eye(4).ravel() / 2  # two Bell pairs in the order R_1, R_2, A'_1, A'_2
+    fidelity = (pairs @ state.reshape(16, 16) @ pairs).real
+    assert_allclose(entanglement_fidelity(photons.pair_probabilities(h)), fidelity)
 
 
 def test_isometry_describes_the_lost_light():

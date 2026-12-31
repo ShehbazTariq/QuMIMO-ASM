@@ -3,9 +3,9 @@
     python scripts/simulate.py turbulence pointing csi-age
     python scripts/figure5.py
 
-Tables: data/figure5b_pointing.csv, figure5c_csi_age.csv, figure5d_device_loss.csv
-and figure5e_communication.csv. Each row contains the mean aggregate rates of all
-strategies and the gain G of ASM over the best other strategy in percent.
+Tables: data/figure5b_communication.csv, figure5c_csi_age.csv, figure5d_device_loss.csv
+and figure5e_pointing.csv. Each row contains the mean aggregate rates of all strategies
+and the gain G of ASM over the best other strategy in percent.
 
 The map in panel a (data/figure5a_map.csv) needs about 400 core hours. Therefore
 only the points whose channel matrices exist are calculated again. The same holds
@@ -54,14 +54,14 @@ def evaluate(task):
     return [*labels, *(performance[s].mean for s in STRATEGIES), best, *interval]
 
 
-def pointing():
+def communication():
     tasks = [
-        ([urad, rytov], pointing_name(urad), rytov, Parameters(), False)
-        for rytov in STRENGTHS
-        for urad in sorted((*POINTING_URAD, 3.5))
+        ([kind, rytov], "turbulence", rytov, Parameters(), kind == "one-way")
+        for kind in ("two-way", "one-way")
+        for rytov in RYTOV_SWEEP
     ]
-    columns = ["pointing_error_urad", "rytov_variance", *RATES]
-    write_table("figure5b_pointing.csv", columns, parallel(evaluate, tasks))
+    columns = ["communication", "rytov_variance", *RATES]
+    write_table("figure5b_communication.csv", columns, parallel(evaluate, tasks))
 
 
 def csi_age():
@@ -86,18 +86,18 @@ def device_loss():
     write_table("figure5d_device_loss.csv", columns, parallel(evaluate, tasks))
 
 
-def communication():
+def pointing():
     tasks = [
-        ([kind, rytov], "turbulence", rytov, Parameters(), kind == "one-way")
-        for kind in ("two-way", "one-way")
-        for rytov in RYTOV_SWEEP
+        ([urad, rytov], pointing_name(urad), rytov, Parameters(), False)
+        for rytov in STRENGTHS
+        for urad in sorted((*POINTING_URAD, 3.5))
     ]
-    columns = ["communication", "rytov_variance", *RATES]
-    write_table("figure5e_communication.csv", columns, parallel(evaluate, tasks))
+    columns = ["pointing_error_urad", "rytov_variance", *RATES]
+    write_table("figure5e_pointing.csv", columns, parallel(evaluate, tasks))
 
 
 def link_map():
-    """Calculate the points of the map again for which channel matrices exist."""
+    """Calculate again the points of the map for which channel matrices exist."""
     points = [
         (z, rytov)
         for z in MAP_LENGTHS_KM
@@ -121,7 +121,7 @@ def change(task):
         return 100 * (rates[0] / rates[2] - 1), 100 * (rates[0] / rates[1] - rates[2] / rates[3])
 
     # The realizations of both calculations are only partly correlated. Resampling them
-    # independently gives intervals that are rather too wide.
+    # independently gives intervals that are wider than necessary.
     number = len(new["asm"].rate)
     values = changes(np.arange(number), np.arange(number))
     samples = changes(resampled_rows(number, seed=2), resampled_rows(number, seed=1))
@@ -160,10 +160,10 @@ def update_table(name, labels, function, tasks, shown):
 PANELS = {
     "map": link_map,
     "map-accuracy": map_accuracy,
-    "pointing": pointing,
+    "communication": communication,
     "csi-age": csi_age,
     "device-loss": device_loss,
-    "communication": communication,
+    "pointing": pointing,
 }
 
 if __name__ == "__main__":

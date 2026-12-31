@@ -1,4 +1,4 @@
-"""Optimize the transmit and receive modes for the channel statistics (Section 5.5).
+"""Optimize the transmit and receive modes for the channel statistics (Section 5.3).
 
     python scripts/simulate.py training
     uv run --no-sync --with torch python scripts/optimize_modes.py
@@ -12,7 +12,7 @@ are superpositions of the first 28 LG modes of each station and are optimized fo
 the realizations 201 to 600, which are not used for the rates in the paper:
 
 - ASM: highest mean number of photons in Bob's four modes, which is the mean rate
-  with exact CSI. For given transmit modes, the best receive modes are
+  with perfect CSI. For given transmit modes, the best receive modes are
   eigenvectors, and vice versa.
 - Tx precoding and Rx combining: highest mean rate with imperfect CSI and devices.
   For a gradient method, the photons are treated as distinguishable, and a photon

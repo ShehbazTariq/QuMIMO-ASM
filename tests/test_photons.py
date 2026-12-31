@@ -11,7 +11,7 @@ from qumimo_asm.photons import arrival_probabilities, contraction, kept_sets, pa
 
 
 def test_two_photons_on_a_balanced_beam_splitter():
-    """The coincidences come only from the antisymmetric Bell state of the two photons (HOM effect)."""
+    """Coincidences come only from the antisymmetric Bell state (Hong-Ou-Mandel effect)."""
     h = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
     p = pair_probabilities(h)
     # Half of the inputs have the same polarization and always leave together. The

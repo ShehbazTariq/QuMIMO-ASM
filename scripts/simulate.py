@@ -49,7 +49,7 @@ def turbulence(workers):
 
 
 def pointing(workers):
-    """Figure 5b."""
+    """Figure 5e."""
     for urad in POINTING_URAD:
         parameters = Parameters(pointing_rad=urad * 1e-6)
         run(pointing_name(urad), Setting(0.0, parameters), STRENGTHS, workers=workers)
@@ -89,7 +89,7 @@ def accuracy(workers):
 
 
 def statistical_modes(workers):
-    """Section 5.5: transmit modes that are optimized for the channel statistics."""
+    """Section 5.3: transmit modes that are optimized for the channel statistics."""
     from statistical_modes import load_modes
 
     for strategy in ("tx", "rx", "asm"):
@@ -104,7 +104,7 @@ def statistical_modes(workers):
 
 
 def training(workers):
-    """Section 5.5: realizations for the optimization of the modes, with 28 modes per station."""
+    """Section 5.3: realizations for the optimization of the modes, with 28 modes per station."""
     modes = {rytov: np.eye(28) for rytov in STRENGTHS}
     setting = Setting(0.0, receive_modes=28)
     run("training", setting, STRENGTHS, CHECK_SEEDS, workers, transmit_modes=modes)

@@ -181,7 +181,7 @@ class FreeSpaceLink:
         return np.array(slopes) / (self.grid.spacing_m * self.parameters.wavenumber)
 
     def _arrival_tilt_tx(self, screens):
-        """Direction in which Alice sends her beam, i.e. against the arriving beacon light."""
+        """Direction in which Alice sends her beam, i.e., against the arriving beacon light."""
         beacon = self._beacon_from_rx(screens).conj()
         smooth = self.basis @ (self.basis.conj().T @ beacon)
         return self._mean_tilt(smooth * self._curvature) - self._vacuum_tilts[0]

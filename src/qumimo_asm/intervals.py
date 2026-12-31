@@ -1,8 +1,8 @@
-"""Confidence intervals of means and gains over channel realizations.
+"""Statistical uncertainty of means and gains over channel realizations.
 
-All intervals have a level of 95%, which corresponds to about two standard
-errors. Strategies are compared for the same realizations, so that gains are
-resampled in pairs.
+The limits are about two standard errors below and above the estimate, i.e.,
+they have a confidence level of 95%. Strategies are compared for the same
+realizations, so that gains are resampled in pairs.
 """
 
 from functools import lru_cache
@@ -15,7 +15,7 @@ RESAMPLES = 4000
 
 
 def mean_interval(values: np.ndarray) -> tuple[float, float, float]:
-    """Mean and Student confidence interval."""
+    """Mean with its lower and upper limit from the Student t distribution."""
     values = np.asarray(values, dtype=float)
     half = student.ppf((1 + LEVEL) / 2, len(values) - 1) * values.std(ddof=1) / len(values) ** 0.5
     return float(values.mean()), float(values.mean() - half), float(values.mean() + half)
@@ -28,10 +28,10 @@ def resampled_rows(realizations: int, samples: int = RESAMPLES, seed: int = 1) -
 
 
 def bootstrap(statistic, *values: np.ndarray) -> tuple[float, float, float]:
-    """Statistic of the means of several quantities with its bootstrap interval.
+    """Statistic of the means of several quantities with its limits from the bootstrap.
 
     The realization is the first axis of each quantity. statistic receives the
-    means over the realizations. For the interval, the means have the bootstrap
+    means over the realizations. For the limits, the means have the bootstrap
     sample as an additional first axis.
     """
     values = [np.asarray(value, dtype=float) for value in values]
@@ -44,5 +44,5 @@ def bootstrap(statistic, *values: np.ndarray) -> tuple[float, float, float]:
 
 
 def relative_gain(rate: np.ndarray, reference: np.ndarray) -> tuple[float, float, float]:
-    """Relative difference of two mean rates in percent with its confidence interval."""
+    """Relative difference of two mean rates in percent with its lower and upper limit."""
     return bootstrap(lambda a, b: 100 * (a / b - 1), rate, reference)
